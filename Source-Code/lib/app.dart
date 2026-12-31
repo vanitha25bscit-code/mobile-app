@@ -91,15 +91,19 @@ class _CalloraLangAppState extends State<CalloraLangApp> {
                                     SentenceBuilderScreen(appState: _appState),
                               ),
                             ),
-                            onOpenPhonePractice: (difficulty) =>
-                                Navigator.of(navContext).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => PhonePracticeScreen(
-                                  appState: _appState,
-                                  initialDifficulty: difficulty,
+                            onOpenPhonePractice: (filter) {
+                              final isCat = filter.startsWith('cat:');
+                              Navigator.of(navContext).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => PhonePracticeScreen(
+                                    appState: _appState,
+                                    initialDifficulty: isCat ? 'All' : filter,
+                                    initialCategory:
+                                        isCat ? filter.substring(4) : 'All',
+                                  ),
                                 ),
-                              ),
-                            ),
+                              );
+                            },
                             onOpenSpeakingPractice: (difficulty) =>
                                 Navigator.of(navContext).push(
                               MaterialPageRoute<void>(

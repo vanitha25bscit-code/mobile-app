@@ -177,12 +177,19 @@ void main() {
     expect(phoneBadge.unlocked, isTrue);
   });
 
-  test('Phone scenarios cover Beginner, Intermediate, and Advanced with valid options', () {
+  test('Phone scenarios cover Beginner/Intermediate/Advanced and Personal/Educational/Professional', () {
     for (final diff in CallDifficulty.all) {
       expect(
         LearningContent.phoneScenarios.any((s) => s.difficulty == diff),
         isTrue,
         reason: 'Missing difficulty $diff',
+      );
+    }
+    for (final cat in CallCategory.all) {
+      expect(
+        LearningContent.phoneScenarios.any((s) => s.category == cat),
+        isTrue,
+        reason: 'Missing category $cat',
       );
     }
     for (final scenario in LearningContent.phoneScenarios) {

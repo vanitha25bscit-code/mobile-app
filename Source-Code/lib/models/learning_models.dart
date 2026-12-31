@@ -187,6 +187,20 @@ class CallDifficulty {
   static const List<String> all = <String>[beginner, intermediate, advanced];
 }
 
+class CallCategory {
+  const CallCategory._();
+
+  static const String personal = 'Personal';
+  static const String educational = 'Educational';
+  static const String professional = 'Professional';
+
+  static const List<String> all = <String>[
+    personal,
+    educational,
+    professional,
+  ];
+}
+
 class CallExchange {
   const CallExchange({
     required this.callerLine,
@@ -208,6 +222,7 @@ class PhoneScenario {
     required this.id,
     required this.title,
     required this.subtitle,
+    required this.category,
     required this.difficulty,
     required this.cefr,
     required this.callerName,
@@ -221,6 +236,7 @@ class PhoneScenario {
   final String id;
   final String title;
   final String subtitle;
+  final String category;
   final String difficulty;
   final String cefr;
   final String callerName;

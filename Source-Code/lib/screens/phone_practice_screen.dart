@@ -13,10 +13,12 @@ class PhonePracticeScreen extends StatefulWidget {
     super.key,
     required this.appState,
     this.initialDifficulty = 'All',
+    this.initialCategory = 'All',
   });
 
   final AppState appState;
   final String initialDifficulty;
+  final String initialCategory;
 
   @override
   State<PhonePracticeScreen> createState() => _PhonePracticeScreenState();
@@ -24,16 +26,23 @@ class PhonePracticeScreen extends StatefulWidget {
 
 class _PhonePracticeScreenState extends State<PhonePracticeScreen> {
   late String _selectedDifficulty;
+  late String _selectedCategory;
 
   static const List<String> _filters = <String>[
     'All',
     ...CallDifficulty.all,
   ];
 
+  static const List<String> _categoryFilters = <String>[
+    'All',
+    ...CallCategory.all,
+  ];
+
   @override
   void initState() {
     super.initState();
     _selectedDifficulty = widget.initialDifficulty;
+    _selectedCategory = widget.initialCategory;
   }
 
   Color _difficultyColor(String difficulty) {
@@ -54,11 +63,13 @@ class _PhonePracticeScreenState extends State<PhonePracticeScreen> {
     final scheme = Theme.of(context).colorScheme;
     final completed = widget.appState.progress.completedCallIds;
     final total = LearningContent.phoneScenarios.length;
-    final scenarios = _selectedDifficulty == 'All'
-        ? LearningContent.phoneScenarios
-        : LearningContent.phoneScenarios
-            .where((s) => s.difficulty == _selectedDifficulty)
-            .toList();
+    final scenarios = LearningContent.phoneScenarios.where((s) {
+      final matchesDiff =
+          _selectedDifficulty == 'All' || s.difficulty == _selectedDifficulty;
+      final matchesCat =
+          _selectedCategory == 'All' || s.category == _selectedCategory;
+      return matchesDiff && matchesCat;
+    }).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -101,7 +112,7 @@ class _PhonePracticeScreenState extends State<PhonePracticeScreen> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        '${completed.length} of $total scenarios completed · Beginner to Advanced',
+                        '${completed.length} of $total scenarios completed · Personal, Educational & Professional',
                         style: const TextStyle(
                           color: Colors.white70,
                           fontSize: 12.5,
@@ -132,6 +143,28 @@ class _PhonePracticeScreenState extends State<PhonePracticeScreen> {
                   label: Text('$diff ($count)'),
                   selected: _selectedDifficulty == diff,
                   onSelected: (_) => setState(() => _selectedDifficulty = diff),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 38,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _categoryFilters.length,
+              separatorBuilder: (context, index) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final cat = _categoryFilters[index];
+                final count = cat == 'All'
+                    ? total
+                    : LearningContent.phoneScenarios
+                        .where((s) => s.category == cat)
+                        .length;
+                return ChoiceChip(
+                  label: Text(cat == 'All' ? 'All Contexts ($count)' : '$cat ($count)'),
+                  selected: _selectedCategory == cat,
+                  onSelected: (_) => setState(() => _selectedCategory = cat),
                 );
               },
             ),
@@ -196,6 +229,23 @@ class _PhonePracticeScreenState extends State<PhonePracticeScreen> {
                                     ),
                                   ),
                                   const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: scheme.surfaceContainerHighest.withValues(alpha: 0.65),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      scenario.category,
+                                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
                                   Text(
                                     '${scenario.durationMinutes} min · +${scenario.xpReward} XP',
                                     style: Theme.of(context).textTheme.labelSmall,

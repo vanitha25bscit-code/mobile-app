@@ -120,8 +120,8 @@ class PracticeScreen extends StatelessWidget {
             gradient: AppTheme.violetGradient,
             color: AppTheme.irisViolet,
             title: 'Telephone Conversations',
-            subtitle: 'Practice real-life phone calls across Beginner, Intermediate & Advanced levels.',
-            metric: '${progress.completedCallIds.length}/${LearningContent.phoneScenarios.length} calls · 3 levels',
+            subtitle: 'Personal, Educational & Professional calls across Beginner, Intermediate & Advanced levels.',
+            metric: '${progress.completedCallIds.length}/${LearningContent.phoneScenarios.length} calls · 3 contexts',
             actionLabel: 'Practice calls',
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(

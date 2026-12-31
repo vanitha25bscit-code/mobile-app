@@ -350,17 +350,26 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(width: 12),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: CallDifficulty.all.map((diff) {
-                      return ActionChip(
-                        avatar: const Icon(Icons.call_rounded, size: 16),
-                        label: Text(diff),
-                        onPressed: () => onOpenPhonePractice(diff),
-                      );
-                    }).toList(),
+                    children: [
+                      ...CallDifficulty.all.map((diff) {
+                        return ActionChip(
+                          avatar: const Icon(Icons.call_rounded, size: 16),
+                          label: Text(diff),
+                          onPressed: () => onOpenPhonePractice(diff),
+                        );
+                      }),
+                      ...CallCategory.all.map((cat) {
+                        return ActionChip(
+                          avatar: const Icon(Icons.label_outline_rounded, size: 16),
+                          label: Text(cat),
+                          onPressed: () => onOpenPhonePractice('cat:$cat'),
+                        );
+                      }),
+                    ],
                   ),
                 ],
               ),
