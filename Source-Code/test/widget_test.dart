@@ -12,6 +12,7 @@ import 'package:calloralang/screens/bookmarks_screen.dart';
 import 'package:calloralang/screens/daily_vocab_screen.dart';
 import 'package:calloralang/screens/edit_profile_screen.dart';
 import 'package:calloralang/screens/progress_dashboard_screen.dart';
+import 'package:calloralang/screens/voice_chat_screen.dart';
 import 'package:calloralang/screens/quiz_screen.dart';
 import 'package:calloralang/services/ai_voice_coach.dart';
 import 'package:calloralang/services/audio_recording_service.dart';
@@ -742,5 +743,90 @@ void main() {
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     expect(appState.themeMode, equals(ThemeMode.dark));
+  });
+
+  test('SpeechService handles microphone lifecycle, pause state, and AI recognition', () async {
+    final speech = SpeechService();
+    expect(speech.isListening, isFalse);
+    expect(speech.listenState, equals(SpeechListenState.idle));
+
+    final stopped = await speech.stopListening();
+    expect(stopped, isEmpty);
+    await speech.cancel();
+    expect(speech.listenState, equals(SpeechListenState.idle));
+
+    // Verify AI voice recognition & sentence completion together
+    expect(SpeechService.isCompleteSentence('I want to practice English'), isTrue);
+    expect(SpeechService.isCompleteSentence('I want to'), isFalse);
+    expect(
+      SpeechService.formatSentence('how can i improve my pronunciation'),
+      equals('How can i improve my pronunciation?'),
+    );
+  });
+
+  test('AiVoiceCoach & AiPhoneResponder generate intelligent responses across intents', () {
+    for (final persona in VoicePersona.all) {
+      final workReply = AiVoiceCoach.generateReply(
+        userText: 'I have a job interview tomorrow and I am very tired',
+        persona: persona,
+        turnCount: 0,
+      );
+      expect(workReply.spokenReply.trim(), isNotEmpty);
+      expect(workReply.vocabularyBoost, isNotNull);
+
+      final byeReply = AiVoiceCoach.generateReply(
+        userText: 'Goodbye, talk later!',
+        persona: persona,
+        turnCount: 1,
+      );
+      expect(byeReply.spokenReply.toLowerCase(), contains('day'));
+    }
+
+    final eduTurn = AiPhoneResponder.generateCallerReply(
+      scenarioId: 'call_edu_advisor',
+      category: 'Educational',
+      callerName: 'Prof. Patel',
+      userText: 'I have a question about registering for Data Visualization.',
+      turnIndex: 0,
+    );
+    expect(eduTurn.callerReply, isNotEmpty);
+    expect(eduTurn.callResolved, isFalse);
+  });
+
+  testWidgets('VoiceChatScreen supports persona switching, AI responses, and TTS controls', (tester) async {
+    final appState = AppState();
+    await appState.init();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: VoiceChatScreen(appState: appState),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('AI Voice Conversation'), findsOneWidget);
+    expect(find.text('AI Voice Playback'), findsOneWidget);
+    expect(find.text('Aria'), findsOneWidget);
+    expect(find.text('Marcus'), findsOneWidget);
+
+    await tester.tap(find.text('Marcus'));
+    await tester.pump();
+    expect(find.textContaining('Marcus'), findsWidgets);
+
+    await tester.enterText(
+      find.byType(TextField),
+      'I am preparing for a software developer job interview.',
+    );
+    await tester.tap(find.byIcon(Icons.send_rounded));
+    await tester.pump();
+
+    expect(
+      find.text('I am preparing for a software developer job interview.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Done'));
+    await tester.pump();
+    expect(appState.progress.completedVoiceSessions, equals(1));
   });
 }
