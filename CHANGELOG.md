@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f687807] - 2026-12-31 11:39:20 IST
+
+- **Progression**: `69ba875` --> `b968228` --> `f687807`
+- **Old Commit Hash**: `69ba875`
+- **New Commit Hash**: `f687807`
+- **Timestamp (IST)**: `2026-12-31 11:39:20 IST`
+- **Commit Message**: `feat(ui): redesign Home dashboard with user profile and learning categories`
+
+### Progression Summary
+Redesigned `HomeScreen` with an interactive user profile header card (gradient-ringed initials avatar, active streak dot, greeting, email/guest status, CEFR badge, and quick Light/Dark theme toggle).
+Added reusable `CategoryCard` and a 2x3 Learning Categories grid (`Speaking & Daily`, `Business English`, `Grammar & Syntax`, `Vocabulary`, `Smart Flashcards`, `Skill Quizzes`) with live progress bars and direct navigation.
+Added topic filter chips to `LearnScreen` backed by `AppState.selectedLearnCategory`, plus a live Today's Goals checklist, synonym chips on Word of the Day, and an inline Weekly Momentum XP chart preview.
+Updated `test/widget_test.dart` and `README.md`; all 25 Dart files passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Two untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log` and `2026-12-31__11-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [69ba875] - 2026-12-31 11:32:21 IST
 
 - **Progression**: `4506f2e` --> `63bba45` --> `69ba875`
