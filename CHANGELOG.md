@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [985e3e5] - 2026-12-31 12:58:20 IST
+
+- **Progression**: `13510a5` --> `cf64d15` --> `985e3e5`
+- **Old Commit Hash**: `13510a5`
+- **New Commit Hash**: `985e3e5`
+- **Timestamp (IST)**: `2026-12-31 12:58:20 IST`
+- **Commit Message**: `feat(bookmarks): add bookmarks for favorite conversations and vocabulary`
+
+### Progression Summary
+Added `bookmarkedCallIds` and `bookmarkedSpeakingIds` persistence to `LearnerProgress` (`lib/models/learner_profile.dart`) alongside `savedWordIds`, plus `toggleBookmarkedCall`, `toggleBookmarkedSpeaking`, and `totalBookmarksCount` in `AppState`.
+Built `BookmarksScreen` (`lib/screens/bookmarks_screen.dart`) with `All` / `Conversations` / `Vocabulary` tabs, direct replay of saved phone calls and speaking topics, inline `TtsControlBar` playback for saved words, and instant unbookmark actions.
+Added bookmark toggles and `Saved` filters across `PhonePracticeScreen`, `AiPhoneRoleplayScreen`, `PhoneCallScreen`, `SpeakingPracticeScreen`, and `SpeakingSessionScreen`, and linked `BookmarksScreen` from `HomeScreen`, `PracticeScreen`, and `ProfileScreen`.
+Added widget tests in `test/widget_test.dart` and updated `README.md`; all 46 Dart files passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Three untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log`, `2026-12-31__11-00-00.log`, and `2026-12-31__12-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [13510a5] - 2026-12-31 12:49:47 IST
 
 - **Progression**: `fafd9cc` --> `bb13022` --> `13510a5`
