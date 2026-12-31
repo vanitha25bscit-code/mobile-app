@@ -1,22 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'providers/app_state.dart';
+import 'routes/app_routes.dart';
 import 'screens/auth_screen.dart';
-import 'screens/bookmarks_screen.dart';
-import 'screens/daily_vocab_screen.dart';
-import 'screens/flashcards_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/learn_screen.dart';
-import 'screens/phone_practice_screen.dart';
 import 'screens/practice_screen.dart';
 import 'screens/profile_screen.dart';
-import 'screens/progress_dashboard_screen.dart';
-import 'screens/pronunciation_screen.dart';
-import 'screens/quiz_screen.dart';
-import 'screens/sentence_builder_screen.dart';
-import 'screens/speaking_practice_screen.dart';
 import 'screens/vocabulary_screen.dart';
-import 'screens/voice_chat_screen.dart';
 import 'theme/app_theme.dart';
 
 class CalloraLangApp extends StatefulWidget {
@@ -62,6 +53,8 @@ class _CalloraLangAppState extends State<CalloraLangApp> {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: _appState.themeMode,
+          onGenerateRoute: (settings) =>
+              AppRoutes.generateRoute(settings, _appState),
           home: !_appState.isLoaded
               ? const _SplashView()
               : (!_appState.isAuthenticated
@@ -77,81 +70,40 @@ class _CalloraLangAppState extends State<CalloraLangApp> {
                               _appState.setLearnCategory(category);
                               setState(() => _selectedIndex = 1);
                             },
-                            onOpenQuiz: () => Navigator.of(navContext).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => QuizScreen(appState: _appState),
-                              ),
-                            ),
-                            onOpenFlashcards: () =>
-                                Navigator.of(navContext).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    FlashcardsScreen(appState: _appState),
-                              ),
-                            ),
+                            onOpenQuiz: () => Navigator.of(navContext)
+                                .pushNamed(AppRoutes.quiz),
+                            onOpenFlashcards: () => Navigator.of(navContext)
+                                .pushNamed(AppRoutes.flashcards),
                             onOpenSentenceBuilder: () =>
-                                Navigator.of(navContext).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    SentenceBuilderScreen(appState: _appState),
-                              ),
-                            ),
+                                Navigator.of(navContext)
+                                    .pushNamed(AppRoutes.sentenceBuilder),
                             onOpenPhonePractice: (filter) {
                               final isCat = filter.startsWith('cat:');
-                              Navigator.of(navContext).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => PhonePracticeScreen(
-                                    appState: _appState,
-                                    initialDifficulty: isCat ? 'All' : filter,
-                                    initialCategory:
-                                        isCat ? filter.substring(4) : 'All',
-                                  ),
-                                ),
+                              Navigator.of(navContext).pushNamed(
+                                AppRoutes.phonePractice,
+                                arguments: <String, String>{
+                                  'difficulty': isCat ? 'All' : filter,
+                                  'category':
+                                      isCat ? filter.substring(4) : 'All',
+                                },
                               );
                             },
                             onOpenSpeakingPractice: (difficulty) =>
-                                Navigator.of(navContext).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => SpeakingPracticeScreen(
-                                  appState: _appState,
-                                  initialDifficulty: difficulty,
-                                ),
-                              ),
+                                Navigator.of(navContext).pushNamed(
+                              AppRoutes.speakingPractice,
+                              arguments: difficulty,
                             ),
-                            onOpenVoiceChat: () => Navigator.of(navContext).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    VoiceChatScreen(appState: _appState),
-                              ),
-                            ),
-                            onOpenPronunciation: () =>
-                                Navigator.of(navContext).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    PronunciationScreen(appState: _appState),
-                              ),
-                            ),
-                            onOpenDailyVocab: () =>
-                                Navigator.of(navContext).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    DailyVocabScreen(appState: _appState),
-                              ),
-                            ),
+                            onOpenVoiceChat: () => Navigator.of(navContext)
+                                .pushNamed(AppRoutes.voiceChat),
+                            onOpenPronunciation: () => Navigator.of(navContext)
+                                .pushNamed(AppRoutes.pronunciation),
+                            onOpenDailyVocab: () => Navigator.of(navContext)
+                                .pushNamed(AppRoutes.dailyVocab),
                             onOpenProgressDashboard: () =>
-                                Navigator.of(navContext).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => ProgressDashboardScreen(
-                                    appState: _appState),
-                              ),
-                            ),
-                            onOpenBookmarks: () =>
-                                Navigator.of(navContext).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    BookmarksScreen(appState: _appState),
-                              ),
-                            ),
+                                Navigator.of(navContext)
+                                    .pushNamed(AppRoutes.progressDashboard),
+                            onOpenBookmarks: () => Navigator.of(navContext)
+                                .pushNamed(AppRoutes.bookmarks),
                           ),
                           LearnScreen(appState: _appState),
                           PracticeScreen(appState: _appState),
@@ -159,10 +111,19 @@ class _CalloraLangAppState extends State<CalloraLangApp> {
                           ProfileScreen(appState: _appState),
                         ];
 
-                        return Scaffold(
-                          body: IndexedStack(
-                              index: _selectedIndex, children: destinations),
-                          bottomNavigationBar: NavigationBar(
+                        return PopScope(
+                          canPop: _selectedIndex == 0,
+                          onPopInvokedWithResult: (didPop, _) {
+                            if (!didPop && _selectedIndex != 0) {
+                              setState(() => _selectedIndex = 0);
+                            }
+                          },
+                          child: Scaffold(
+                            body: IndexedStack(
+                              index: _selectedIndex,
+                              children: destinations,
+                            ),
+                            bottomNavigationBar: NavigationBar(
                             selectedIndex: _selectedIndex,
                             onDestinationSelected: (index) =>
                                 setState(() => _selectedIndex = index),
@@ -194,7 +155,8 @@ class _CalloraLangAppState extends State<CalloraLangApp> {
                               ),
                             ],
                           ),
-                        );
+                        ),
+                      );
                       },
                     )),
         );

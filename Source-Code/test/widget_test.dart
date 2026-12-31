@@ -6,6 +6,7 @@ import 'package:calloralang/app.dart';
 import 'package:calloralang/data/learning_content.dart';
 import 'package:calloralang/models/learning_models.dart';
 import 'package:calloralang/providers/app_state.dart';
+import 'package:calloralang/routes/app_routes.dart';
 import 'package:calloralang/screens/ai_phone_roleplay_screen.dart';
 import 'package:calloralang/screens/bookmarks_screen.dart';
 import 'package:calloralang/screens/daily_vocab_screen.dart';
@@ -686,5 +687,32 @@ void main() {
     expect(appState.progress.bio, contains('interviews'));
     expect(appState.progress.nativeLanguage, equals('Tamil'));
     expect(appState.progress.learningGoal, equals('Career & Interviews'));
+  });
+
+  testWidgets('AppRoutes generates valid routes for all application pages', (tester) async {
+    final appState = AppState();
+    await appState.init();
+
+    final routeArgs = <String, Object?>{
+      AppRoutes.phoneCall: LearningContent.phoneScenarios.first,
+      AppRoutes.aiPhoneRoleplay: LearningContent.phoneScenarios.first,
+      AppRoutes.speakingSession: LearningContent.speakingTopics.first,
+      AppRoutes.lessonDetail: LearningContent.lessons.first,
+    };
+
+    for (final routeName in AppRoutes.all) {
+      final route = AppRoutes.generateRoute(
+        RouteSettings(name: routeName, arguments: routeArgs[routeName]),
+        appState,
+      );
+      expect(route, isA<MaterialPageRoute<void>>(),
+          reason: 'Failed generating route $routeName');
+    }
+
+    final unknown = AppRoutes.generateRoute(
+      const RouteSettings(name: '/does-not-exist'),
+      appState,
+    );
+    expect(unknown, isA<MaterialPageRoute<void>>());
   });
 }

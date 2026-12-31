@@ -30,6 +30,7 @@
   - **Sentence Builder:** 10 word-order challenges with hints, instant checking, and grammar notes.
 - **Daily English Vocabulary:** Dedicated `Daily Vocabulary` section with a rotating 5-word daily set, clear meanings, IPA phonetics, example sentences, synonyms, "Play All" & per-word AI voice playback (`Play / Pause / Stop`), and bookmark/mastery tracking.
 - **Searchable Dictionary:** 24 high-value words and idioms filterable by category (`Daily`, `Business`, `Academic`, `Idioms`, `Saved`) with full detail bottom sheets and bookmarking.
+- **Centralized Navigation (`AppRoutes`):** Fully wired named routing (`onGenerateRoute`) across all 16 sub-screens plus `PopScope` tab back-navigation so every page and flow transitions cleanly.
 - **Editable User Profile & Account Settings:** Dedicated `EditProfileScreen` to update full name, short bio, native language, primary learning goal, target CEFR level, daily XP goal, daily practice reminder schedule, and account password (synced locally with `AuthService`).
 - **Daily Practice Reminder & Learning Streaks:** Configurable daily practice reminder time (`AM/PM` time picker + toggle), streak freeze protection, longest streak & active days tracking, `Week Warrior` badge, and live `StreakReminderCard` status on Home and Profile.
 - **Bookmarks for Conversations & Vocabulary:** Dedicated `BookmarksScreen` to save and revisit favorite Telephone Role-Play scenarios, Daily Speaking topics, and Dictionary/Daily Vocabulary words with instant audio playback and `Saved` filters.
