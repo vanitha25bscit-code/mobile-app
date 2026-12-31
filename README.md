@@ -69,23 +69,7 @@ Source-Code/
       profile_screen.dart
   test/widget_test.dart
 ```
-```mermaid
-flowchart TD
-    A([START]) --> B([Open CalloraLang App])
-    B --> C[Home Page]
-    C --> D{Select Category}
-    D --> E[Choose Topic]
-    E --> F[View Learning Materials]
-    F --> G[Telephone Conversation Examples]
-    G --> H[Practice Conversations]
-    H --> I[Track Learning Progress]
-    I --> J([END])
 
-    style A fill:#90EE90,stroke:#228B22
-    style J fill:#90EE90,stroke:#228B22
-    style D fill:#FFE4A1,stroke:#D99A00
-    style C fill:#D6E8FF,stroke:#2878C8
-    ```
 
 
 ## Running the App
