@@ -43,20 +43,30 @@ class AppState extends ChangeNotifier {
     final now = DateTime.now();
     final today = _dateKey(now);
     final yesterday = _dateKey(now.subtract(const Duration(days: 1)));
+    final twoDaysAgo = _dateKey(now.subtract(const Duration(days: 2)));
 
     if (_progress.lastActiveDate.isEmpty) return;
 
     var updatedTodayXp = _progress.todayXp;
     var updatedStreak = _progress.streakDays;
+    var updatedFreeze = _progress.streakFreezeAvailable;
 
     if (_progress.lastActiveDate != today) {
       updatedTodayXp = 0;
-      if (_progress.lastActiveDate != yesterday) {
+      if (_progress.lastActiveDate == yesterday) {
+        // Streak stays intact; waiting for today's activity.
+      } else if (_progress.lastActiveDate == twoDaysAgo &&
+          _progress.streakFreezeAvailable &&
+          _progress.streakDays > 0) {
+        // Consume 1 streak freeze to protect a 1-day gap.
+        updatedFreeze = false;
+      } else {
         updatedStreak = 0;
       }
       _progress = _progress.copyWith(
         todayXp: updatedTodayXp,
         streakDays: updatedStreak,
+        streakFreezeAvailable: updatedFreeze,
       );
     }
   }
@@ -66,13 +76,23 @@ class AppState extends ChangeNotifier {
     final now = DateTime.now();
     final today = _dateKey(now);
     final yesterday = _dateKey(now.subtract(const Duration(days: 1)));
+    final twoDaysAgo = _dateKey(now.subtract(const Duration(days: 2)));
 
     final isSameDay = _progress.lastActiveDate == today;
-    final isConsecutive = _progress.lastActiveDate == yesterday;
+    final isConsecutive = _progress.lastActiveDate == yesterday ||
+        (_progress.lastActiveDate == twoDaysAgo && _progress.streakDays > 0);
 
     final nextStreak = isSameDay
         ? (_progress.streakDays == 0 ? 1 : _progress.streakDays)
         : (isConsecutive ? _progress.streakDays + 1 : 1);
+
+    final nextLongest = nextStreak > _progress.longestStreakDays
+        ? nextStreak
+        : _progress.longestStreakDays;
+    final nextActiveDays =
+        isSameDay ? _progress.activeDaysCount : _progress.activeDaysCount + 1;
+    final nextFreeze =
+        nextStreak >= 7 ? true : _progress.streakFreezeAvailable;
 
     final nextWeekly = Map<String, int>.from(_progress.weeklyXp);
     nextWeekly[today] = (nextWeekly[today] ?? 0) + amount;
@@ -81,6 +101,9 @@ class AppState extends ChangeNotifier {
       totalXp: _progress.totalXp + amount,
       todayXp: (isSameDay ? _progress.todayXp : 0) + amount,
       streakDays: nextStreak,
+      longestStreakDays: nextLongest,
+      activeDaysCount: nextActiveDays,
+      streakFreezeAvailable: nextFreeze,
       lastActiveDate: today,
       weeklyXp: nextWeekly,
     );
@@ -134,6 +157,38 @@ class AppState extends ChangeNotifier {
   Future<void> setDailyXpGoal(int goal) async {
     _progress = _progress.copyWith(dailyXpGoal: goal.clamp(20, 200));
     await _persist();
+  }
+
+  Future<void> setReminderEnabled(bool enabled) async {
+    _progress = _progress.copyWith(reminderEnabled: enabled);
+    await _persist();
+  }
+
+  Future<void> setReminderTime(int hour, int minute) async {
+    _progress = _progress.copyWith(
+      reminderHour: hour.clamp(0, 23),
+      reminderMinute: minute.clamp(0, 59),
+    );
+    await _persist();
+  }
+
+  bool get isDailyGoalMetToday =>
+      _progress.todayXp >= _progress.dailyXpGoal && _progress.dailyXpGoal > 0;
+
+  bool get isReminderDueNow {
+    if (!_progress.reminderEnabled || isDailyGoalMetToday) return false;
+    final now = DateTime.now();
+    final nowMins = now.hour * 60 + now.minute;
+    final targetMins = _progress.reminderHour * 60 + _progress.reminderMinute;
+    return nowMins >= targetMins;
+  }
+
+  String get formattedReminderTime {
+    final h = _progress.reminderHour;
+    final m = _progress.reminderMinute.toString().padLeft(2, '0');
+    final period = h >= 12 ? 'PM' : 'AM';
+    final hour12 = h % 12 == 0 ? 12 : h % 12;
+    return '$hour12:$m $period';
   }
 
   void setLearnCategory(String category) {
@@ -523,6 +578,13 @@ class AppState extends ChangeNotifier {
           description: 'Study for 3 consecutive days.',
           iconName: 'fire',
           unlocked: _progress.streakDays >= 3,
+        ),
+        Achievement(
+          id: 'streak_7',
+          title: 'Week Warrior',
+          description: 'Reach a 7-day learning streak.',
+          iconName: 'fire',
+          unlocked: _progress.longestStreakDays >= 7 || _progress.streakDays >= 7,
         ),
         Achievement(
           id: 'word_collector',

@@ -16,6 +16,7 @@ import 'package:calloralang/services/audio_recording_service.dart';
 import 'package:calloralang/services/speech_service.dart';
 import 'package:calloralang/services/tts_service.dart';
 import 'package:calloralang/widgets/audio_recorder_card.dart';
+import 'package:calloralang/widgets/streak_reminder_card.dart';
 import 'package:calloralang/widgets/tts_control_bar.dart';
 
 void main() {
@@ -621,5 +622,33 @@ void main() {
     expect(find.text(call.title), findsOneWidget);
     expect(find.text(topic.title), findsOneWidget);
     expect(find.text(word.word), findsOneWidget);
+  });
+
+  testWidgets('Daily practice reminder and learning streaks track settings and state', (tester) async {
+    final appState = AppState();
+    await appState.init();
+
+    expect(appState.progress.reminderEnabled, isTrue);
+    expect(appState.formattedReminderTime, equals('7:00 PM'));
+    expect(appState.progress.streakFreezeAvailable, isTrue);
+
+    await appState.setReminderTime(8, 30);
+    expect(appState.formattedReminderTime, equals('8:30 AM'));
+
+    await appState.completeLesson(LearningContent.lessons.first);
+    expect(appState.progress.streakDays, equals(1));
+    expect(appState.progress.longestStreakDays, equals(1));
+    expect(appState.progress.activeDaysCount, equals(1));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StreakReminderCard(appState: appState),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Freeze'), findsOneWidget);
   });
 }

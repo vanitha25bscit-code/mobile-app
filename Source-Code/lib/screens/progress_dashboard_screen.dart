@@ -184,7 +184,7 @@ class _ProgressDashboardScreenState extends State<ProgressDashboardScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${progress.streakDays}-day streak · ${progress.learningHistory.length} recorded sessions',
+                        '${progress.streakDays}-day streak (Best ${progress.longestStreakDays}d) · ${progress.activeDaysCount} active days',
                         style: const TextStyle(
                           color: Colors.white70,
                           fontSize: 13,

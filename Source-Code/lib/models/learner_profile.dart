@@ -55,6 +55,12 @@ class LearnerProgress {
     this.totalXp = 0,
     this.todayXp = 0,
     this.streakDays = 0,
+    this.longestStreakDays = 0,
+    this.activeDaysCount = 0,
+    this.streakFreezeAvailable = true,
+    this.reminderEnabled = true,
+    this.reminderHour = 19,
+    this.reminderMinute = 0,
     this.lastActiveDate = '',
     this.weeklyXp = const <String, int>{},
     this.completedLessonIds = const <String>{},
@@ -84,6 +90,12 @@ class LearnerProgress {
   final int totalXp;
   final int todayXp;
   final int streakDays;
+  final int longestStreakDays;
+  final int activeDaysCount;
+  final bool streakFreezeAvailable;
+  final bool reminderEnabled;
+  final int reminderHour;
+  final int reminderMinute;
   final String lastActiveDate;
   final Map<String, int> weeklyXp;
   final Set<String> completedLessonIds;
@@ -113,6 +125,12 @@ class LearnerProgress {
     int? totalXp,
     int? todayXp,
     int? streakDays,
+    int? longestStreakDays,
+    int? activeDaysCount,
+    bool? streakFreezeAvailable,
+    bool? reminderEnabled,
+    int? reminderHour,
+    int? reminderMinute,
     String? lastActiveDate,
     Map<String, int>? weeklyXp,
     Set<String>? completedLessonIds,
@@ -162,6 +180,13 @@ class LearnerProgress {
       totalXp: totalXp ?? this.totalXp,
       todayXp: todayXp ?? this.todayXp,
       streakDays: streakDays ?? this.streakDays,
+      longestStreakDays: longestStreakDays ?? this.longestStreakDays,
+      activeDaysCount: activeDaysCount ?? this.activeDaysCount,
+      streakFreezeAvailable:
+          streakFreezeAvailable ?? this.streakFreezeAvailable,
+      reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+      reminderHour: reminderHour ?? this.reminderHour,
+      reminderMinute: reminderMinute ?? this.reminderMinute,
       lastActiveDate: lastActiveDate ?? this.lastActiveDate,
       weeklyXp: weeklyXp ?? this.weeklyXp,
       completedLessonIds: completedLessonIds ?? this.completedLessonIds,
@@ -196,6 +221,12 @@ class LearnerProgress {
         'totalXp': totalXp,
         'todayXp': todayXp,
         'streakDays': streakDays,
+        'longestStreakDays': longestStreakDays,
+        'activeDaysCount': activeDaysCount,
+        'streakFreezeAvailable': streakFreezeAvailable,
+        'reminderEnabled': reminderEnabled,
+        'reminderHour': reminderHour,
+        'reminderMinute': reminderMinute,
         'lastActiveDate': lastActiveDate,
         'weeklyXp': weeklyXp,
         'completedLessonIds': completedLessonIds.toList(),
@@ -273,6 +304,12 @@ class LearnerProgress {
       totalXp: (json['totalXp'] as num?)?.toInt() ?? 0,
       todayXp: (json['todayXp'] as num?)?.toInt() ?? 0,
       streakDays: (json['streakDays'] as num?)?.toInt() ?? 0,
+      longestStreakDays: (json['longestStreakDays'] as num?)?.toInt() ?? 0,
+      activeDaysCount: (json['activeDaysCount'] as num?)?.toInt() ?? 0,
+      streakFreezeAvailable: json['streakFreezeAvailable'] as bool? ?? true,
+      reminderEnabled: json['reminderEnabled'] as bool? ?? true,
+      reminderHour: (json['reminderHour'] as num?)?.toInt() ?? 19,
+      reminderMinute: (json['reminderMinute'] as num?)?.toInt() ?? 0,
       lastActiveDate: json['lastActiveDate'] as String? ?? '',
       weeklyXp: parsedWeekly,
       completedLessonIds: readSet('completedLessonIds'),

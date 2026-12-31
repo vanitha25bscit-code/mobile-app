@@ -30,6 +30,7 @@
   - **Sentence Builder:** 10 word-order challenges with hints, instant checking, and grammar notes.
 - **Daily English Vocabulary:** Dedicated `Daily Vocabulary` section with a rotating 5-word daily set, clear meanings, IPA phonetics, example sentences, synonyms, "Play All" & per-word AI voice playback (`Play / Pause / Stop`), and bookmark/mastery tracking.
 - **Searchable Dictionary:** 24 high-value words and idioms filterable by category (`Daily`, `Business`, `Academic`, `Idioms`, `Saved`) with full detail bottom sheets and bookmarking.
+- **Daily Practice Reminder & Learning Streaks:** Configurable daily practice reminder time (`AM/PM` time picker + toggle), streak freeze protection, longest streak & active days tracking, `Week Warrior` badge, and live `StreakReminderCard` status on Home and Profile.
 - **Bookmarks for Conversations & Vocabulary:** Dedicated `BookmarksScreen` to save and revisit favorite Telephone Role-Play scenarios, Daily Speaking topics, and Dictionary/Daily Vocabulary words with instant audio playback and `Saved` filters.
 - **Progress Dashboard & Analytics:** Dedicated `ProgressDashboardScreen` displaying overall mastery ring, total XP, best quiz & average pronunciation clarity scores, 6-skill progress breakdown, 7-day XP chart, and a filterable **Learning History** timeline across all activities.
 - **Profile & Analytics:** Editable learner name, 7-day XP activity chart, Light / Dark / Auto theme switcher, target CEFR level, daily XP goal slider, 8 unlockable achievement badges, and safe progress reset.

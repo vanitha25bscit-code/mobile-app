@@ -10,6 +10,7 @@ import '../widgets/icon_badge.dart';
 import '../widgets/progress_ring.dart';
 import '../widgets/section_header.dart';
 import '../widgets/stat_pill.dart';
+import '../widgets/streak_reminder_card.dart';
 import '../widgets/xp_chart.dart';
 import 'lesson_detail_screen.dart';
 
@@ -255,6 +256,12 @@ class HomeScreen extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 14),
+          StreakReminderCard(
+            appState: appState,
+            onStartPractice: () => onNavigateTab(2),
+            onEditReminder: () => onNavigateTab(4),
           ),
           const SizedBox(height: 14),
           Row(

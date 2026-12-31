@@ -55,6 +55,20 @@ class ProfileScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _pickReminderTime(BuildContext context) async {
+    final initial = TimeOfDay(
+      hour: appState.progress.reminderHour,
+      minute: appState.progress.reminderMinute,
+    );
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initial,
+    );
+    if (picked != null) {
+      await appState.setReminderTime(picked.hour, picked.minute);
+    }
+  }
+
   Future<void> _confirmSignOut(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -392,6 +406,51 @@ class ProfileScreen extends StatelessWidget {
                     divisions: 18,
                     label: '${progress.dailyXpGoal} XP',
                     onChanged: (value) => appState.setDailyXpGoal(value.round()),
+                  ),
+                  const Divider(height: 24),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: progress.reminderEnabled,
+                    onChanged: (v) => appState.setReminderEnabled(v),
+                    title: Text(
+                      'Daily Practice Reminder',
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
+                    subtitle: Text(
+                      progress.reminderEnabled
+                          ? 'Scheduled for ${appState.formattedReminderTime}'
+                          : 'Reminders paused',
+                    ),
+                  ),
+                  if (progress.reminderEnabled)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton.icon(
+                        onPressed: () => _pickReminderTime(context),
+                        icon: const Icon(Icons.alarm_rounded, size: 18),
+                        label: Text(
+                          'Reminder Time: ${appState.formattedReminderTime}',
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.local_fire_department_rounded,
+                        size: 18,
+                        color: scheme.secondary,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'Streak: ${progress.streakDays}d · Best: ${progress.longestStreakDays}d · Freeze ${progress.streakFreezeAvailable ? "Ready" : "Used"}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
