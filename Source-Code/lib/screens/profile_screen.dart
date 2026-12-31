@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/learning_models.dart';
 import '../providers/app_state.dart';
+import '../theme/app_theme.dart';
+import '../widgets/gradient_card.dart';
 import '../widgets/section_header.dart';
 import '../widgets/xp_chart.dart';
 
@@ -119,70 +121,144 @@ class ProfileScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Row(
-                children: [
-                  CircleAvatar(
+          GradientCard(
+            gradient: AppTheme.heroGradient,
+            shadowColor: AppTheme.primarySeed,
+            padding: const EdgeInsets.all(20),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.65),
+                      width: 2,
+                    ),
+                  ),
+                  child: CircleAvatar(
                     radius: 28,
-                    backgroundColor: scheme.primary,
+                    backgroundColor: Colors.white.withValues(alpha: 0.22),
                     child: Text(
                       initials.isEmpty ? 'CL' : initials,
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
-                        fontSize: 18,
+                        fontSize: 19,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          progress.learnerName,
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        progress.learnerName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
                         ),
-                        const SizedBox(height: 2),
-                        if (appState.userEmail.isNotEmpty)
-                          Text(
-                            appState.userEmail,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: scheme.primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                          )
-                        else if (appState.isGuest)
-                          Text(
-                            'Guest session',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: scheme.secondary,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                      ),
+                      const SizedBox(height: 2),
+                      if (appState.userEmail.isNotEmpty)
+                        Text(
+                          appState.userEmail,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
                           ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${progress.totalXp} XP · ${progress.streakDays}-day streak · Target ${progress.targetLevel}',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
+                        )
+                      else if (appState.isGuest)
+                        const Text(
+                          'Guest session',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ],
-                    ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              '${progress.totalXp} XP',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              '${progress.streakDays}d streak',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              progress.targetLevel,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    tooltip: 'Edit name',
-                    onPressed: () => _editName(context),
-                    icon: const Icon(Icons.edit_outlined),
+                ),
+                IconButton(
+                  tooltip: 'Edit name',
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.white.withValues(alpha: 0.18),
                   ),
-                ],
-              ),
+                  onPressed: () => _editName(context),
+                  icon: const Icon(Icons.edit_rounded, color: Colors.white, size: 19),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 20),

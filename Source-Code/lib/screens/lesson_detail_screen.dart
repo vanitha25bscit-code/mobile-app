@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/learning_models.dart';
 import '../providers/app_state.dart';
+import '../theme/app_theme.dart';
+import '../widgets/gradient_card.dart';
 
 class LessonDetailScreen extends StatefulWidget {
   const LessonDetailScreen({
@@ -56,16 +58,10 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [scheme.primary, scheme.tertiary],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(24),
-            ),
+          GradientCard(
+            gradient: AppTheme.heroGradient,
+            shadowColor: AppTheme.primarySeed,
+            borderRadius: 24,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'icon_badge.dart';
+
 class CategoryCard extends StatelessWidget {
   const CategoryCard({
     super.key,
@@ -35,21 +37,12 @@ class CategoryCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          accentColor.withValues(alpha: 0.22),
-                          accentColor.withValues(alpha: 0.08),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    child: Icon(icon, color: accentColor, size: 22),
+                  IconBadge(
+                    icon: icon,
+                    color: accentColor,
+                    size: 42,
+                    iconSize: 21,
+                    radius: 13,
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),

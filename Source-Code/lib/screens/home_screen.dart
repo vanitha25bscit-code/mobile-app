@@ -5,6 +5,7 @@ import '../models/learning_models.dart';
 import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/category_card.dart';
+import '../widgets/gradient_card.dart';
 import '../widgets/progress_ring.dart';
 import '../widgets/section_header.dart';
 import '../widgets/stat_pill.dart';
@@ -160,119 +161,82 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  scheme.primary,
-                  const Color(0xFF3E5CE0),
-                  AppTheme.successGreen.withValues(alpha: 0.88),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(26),
-              boxShadow: [
-                BoxShadow(
-                  color: scheme.primary.withValues(alpha: 0.24),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: Stack(
+          GradientCard(
+            gradient: AppTheme.heroGradient,
+            shadowColor: AppTheme.primarySeed,
+            child: Row(
               children: [
-                Positioned(
-                  right: -24,
-                  top: -28,
-                  child: Container(
-                    width: 120,
-                    height: 120,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withValues(alpha: 0.10),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Row(
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'CONTINUE LEARNING',
-                              style: TextStyle(
-                                color: Colors.white70,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.0,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              nextLesson.title,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                height: 1.2,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              '${nextLesson.level} · ${nextLesson.durationMinutes} min · +${nextLesson.xpReward} XP',
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            FilledButton.icon(
-                              onPressed: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => LessonDetailScreen(
-                                      lesson: nextLesson,
-                                      appState: appState,
-                                    ),
-                                  ),
-                                );
-                              },
-                              style: FilledButton.styleFrom(
-                                backgroundColor: Colors.white,
-                                foregroundColor: scheme.primary,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 10,
-                                ),
-                              ),
-                              icon: const Icon(Icons.play_arrow_rounded, size: 20),
-                              label: const Text(
-                                'Start lesson',
-                                style: TextStyle(fontWeight: FontWeight.w700),
-                              ),
-                            ),
-                          ],
+                      const Text(
+                        'CONTINUE LEARNING',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.0,
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      ProgressRing(
-                        progress: appState.dailyGoalRatio,
-                        size: 86,
-                        strokeWidth: 8,
-                        centerText: '$goalPct%',
-                        subText: 'Daily',
-                        color: Colors.white,
-                        trackColor: Colors.white24,
-                        textColor: Colors.white,
+                      const SizedBox(height: 6),
+                      Text(
+                        nextLesson.title,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          height: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${nextLesson.level} · ${nextLesson.durationMinutes} min · +${nextLesson.xpReward} XP',
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => LessonDetailScreen(
+                                lesson: nextLesson,
+                                appState: appState,
+                              ),
+                            ),
+                          );
+                        },
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: scheme.primary,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                        ),
+                        icon: const Icon(Icons.play_arrow_rounded, size: 20),
+                        label: const Text(
+                          'Start lesson',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ],
                   ),
+                ),
+                const SizedBox(width: 12),
+                ProgressRing(
+                  progress: appState.dailyGoalRatio,
+                  size: 86,
+                  strokeWidth: 8,
+                  centerText: '$goalPct%',
+                  subText: 'Daily',
+                  color: Colors.white,
+                  trackColor: Colors.white24,
+                  textColor: Colors.white,
                 ),
               ],
             ),

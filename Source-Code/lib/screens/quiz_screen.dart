@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../data/learning_content.dart';
 import '../models/learning_models.dart';
 import '../providers/app_state.dart';
+import '../theme/app_theme.dart';
+import '../widgets/gradient_card.dart';
 
 class QuizScreen extends StatefulWidget {
   const QuizScreen({super.key, required this.appState});
@@ -78,17 +80,11 @@ class _QuizScreenState extends State<QuizScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: double.infinity,
+              GradientCard(
+                gradient: AppTheme.violetGradient,
+                shadowColor: AppTheme.irisViolet,
+                borderRadius: 24,
                 padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [scheme.primary, scheme.secondary],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(24),
-                ),
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

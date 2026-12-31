@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../data/learning_content.dart';
 import '../models/learning_models.dart';
 import '../providers/app_state.dart';
+import '../theme/app_theme.dart';
+import '../widgets/gradient_card.dart';
 import 'lesson_detail_screen.dart';
 
 class LearnScreen extends StatefulWidget {
@@ -48,40 +50,63 @@ class _LearnScreenState extends State<LearnScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        '${completed.length} of ${LearningContent.lessons.length} lessons completed',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+          GradientCard(
+            gradient: AppTheme.violetGradient,
+            shadowColor: AppTheme.irisViolet,
+            padding: const EdgeInsets.all(18),
+            borderRadius: 24,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'CEFR JOURNEY',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.78),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.0,
                       ),
-                      Text(
-                        '${(widget.appState.courseProgressRatio * 100).round()}%',
-                        style: TextStyle(
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        '${(widget.appState.courseProgressRatio * 100).round()}% done',
+                        style: const TextStyle(
                           fontWeight: FontWeight.w800,
-                          color: scheme.primary,
+                          color: Colors.white,
+                          fontSize: 12,
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: widget.appState.courseProgressRatio,
-                      minHeight: 8,
                     ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${completed.length} of ${LearningContent.lessons.length} lessons completed',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: widget.appState.courseProgressRatio,
+                    minHeight: 8,
+                    color: Colors.white,
+                    backgroundColor: Colors.white24,
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 16),

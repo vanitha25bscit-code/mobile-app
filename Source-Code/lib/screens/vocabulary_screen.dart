@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../data/learning_content.dart';
 import '../models/learning_models.dart';
 import '../providers/app_state.dart';
+import '../theme/app_theme.dart';
+import '../widgets/gradient_card.dart';
 
 class VocabularyScreen extends StatefulWidget {
   const VocabularyScreen({super.key, required this.appState});
@@ -175,6 +177,32 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+            child: GradientCard(
+              gradient: AppTheme.sunsetGradient,
+              shadowColor: AppTheme.accentCoral,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              borderRadius: 20,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _MiniCounter(
+                    label: 'Words',
+                    value: '${LearningContent.vocabulary.length}',
+                  ),
+                  _MiniCounter(
+                    label: 'Saved',
+                    value: '${savedIds.length}',
+                  ),
+                  _MiniCounter(
+                    label: 'Mastered',
+                    value: '${masteredIds.length}',
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: TextField(
               controller: _searchController,
               onChanged: (value) => setState(() => _query = value),
@@ -296,3 +324,36 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
     );
   }
 }
+
+class _MiniCounter extends StatelessWidget {
+  const _MiniCounter({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white70,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+}
+

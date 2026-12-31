@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/learning_content.dart';
 import '../providers/app_state.dart';
+import '../theme/app_theme.dart';
+import '../widgets/gradient_card.dart';
+import '../widgets/icon_badge.dart';
 import 'flashcards_screen.dart';
 import 'quiz_screen.dart';
 import 'sentence_builder_screen.dart';
@@ -26,17 +29,55 @@ class PracticeScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         children: [
-          Text(
-            'Sharpen vocabulary, grammar, and fluency with bite-sized interactive drills.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  height: 1.4,
+          GradientCard(
+            gradient: AppTheme.oceanGradient,
+            shadowColor: AppTheme.skyCyan,
+            padding: const EdgeInsets.all(18),
+            borderRadius: 24,
+            child: Row(
+              children: [
+                const IconBadge(
+                  icon: Icons.bolt_rounded,
+                  gradient: LinearGradient(
+                    colors: <Color>[Color(0x44FFFFFF), Color(0x22FFFFFF)],
+                  ),
+                  size: 48,
+                  iconSize: 26,
+                  radius: 15,
                 ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Build daily fluency',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${progress.totalXp} XP earned · ${progress.streakDays}-day streak',
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 18),
           _PracticeTile(
             icon: Icons.quiz_rounded,
-            color: scheme.primary,
+            gradient: AppTheme.indigoGradient,
+            color: AppTheme.primarySeed,
             title: 'Interactive Quiz',
             subtitle: 'Test Vocabulary, Grammar & Idioms with instant feedback and explanations.',
             metric: 'Best: ${progress.bestQuizScore}% · ${progress.quizzesCompleted} taken',
@@ -48,7 +89,8 @@ class PracticeScreen extends StatelessWidget {
           const SizedBox(height: 14),
           _PracticeTile(
             icon: Icons.style_rounded,
-            color: scheme.secondary,
+            gradient: AppTheme.sunsetGradient,
+            color: AppTheme.accentCoral,
             title: 'Smart Flashcards',
             subtitle: 'Flip cards for IPA pronunciation, meaning, examples, and track mastery.',
             metric: '${progress.masteredWordIds.length}/${LearningContent.vocabulary.length} mastered',
@@ -60,7 +102,8 @@ class PracticeScreen extends StatelessWidget {
           const SizedBox(height: 14),
           _PracticeTile(
             icon: Icons.extension_rounded,
-            color: scheme.tertiary,
+            gradient: AppTheme.emeraldGradient,
+            color: AppTheme.successGreen,
             title: 'Sentence Builder',
             subtitle: 'Assemble natural English sentences by arranging word tokens in order.',
             metric: '${progress.completedSentenceIds.length}/${LearningContent.sentenceChallenges.length} solved',
@@ -75,14 +118,12 @@ class PracticeScreen extends StatelessWidget {
               padding: const EdgeInsets.all(18),
               child: Row(
                 children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Icon(Icons.tips_and_updates_rounded, color: scheme.onPrimaryContainer),
+                  const IconBadge(
+                    icon: Icons.tips_and_updates_rounded,
+                    color: AppTheme.warmAmber,
+                    size: 46,
+                    iconSize: 23,
+                    radius: 14,
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -119,6 +160,7 @@ class PracticeScreen extends StatelessWidget {
 class _PracticeTile extends StatelessWidget {
   const _PracticeTile({
     required this.icon,
+    required this.gradient,
     required this.color,
     required this.title,
     required this.subtitle,
@@ -128,6 +170,7 @@ class _PracticeTile extends StatelessWidget {
   });
 
   final IconData icon;
+  final Gradient gradient;
   final Color color;
   final String title;
   final String subtitle;
@@ -149,14 +192,12 @@ class _PracticeTile extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: Icon(icon, color: color, size: 26),
+                  IconBadge(
+                    icon: icon,
+                    gradient: gradient,
+                    size: 50,
+                    iconSize: 25,
+                    radius: 15,
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -169,13 +210,20 @@ class _PracticeTile extends StatelessWidget {
                                 fontWeight: FontWeight.w800,
                               ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          metric,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: color,
+                        const SizedBox(height: 4),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: color.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            metric,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: color,
+                            ),
                           ),
                         ),
                       ],
@@ -188,7 +236,7 @@ class _PracticeTile extends StatelessWidget {
                 subtitle,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
-                      height: 1.4,
+                      height: 1.42,
                     ),
               ),
               const SizedBox(height: 14),

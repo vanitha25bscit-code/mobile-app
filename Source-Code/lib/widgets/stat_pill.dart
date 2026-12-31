@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'icon_badge.dart';
+
 class StatPill extends StatelessWidget {
   const StatPill({
     super.key,
@@ -25,14 +27,12 @@ class StatPill extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: tint.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, color: tint, size: 18),
+            IconBadge(
+              icon: icon,
+              color: tint,
+              size: 36,
+              iconSize: 18,
+              radius: 11,
             ),
             const SizedBox(height: 8),
             Text(
