@@ -5,6 +5,7 @@ import 'package:calloralang/app.dart';
 import 'package:calloralang/data/learning_content.dart';
 import 'package:calloralang/models/learning_models.dart';
 import 'package:calloralang/providers/app_state.dart';
+import 'package:calloralang/services/speech_service.dart';
 
 void main() {
   setUp(() {
@@ -238,5 +239,42 @@ void main() {
       expect(topic.selfCheckPoints, isNotEmpty);
       expect(topic.sampleResponse.trim(), isNotEmpty);
     }
+  });
+
+  test('SpeechService.evaluateSpeech scores exact, contraction-normalized, and partial English', () {
+    final exact = SpeechService.evaluateSpeech(
+      expected: "I'd like to book an appointment, please.",
+      recognized: 'I would like to book an appointment please',
+    );
+    expect(exact.accuracyPercent, equals(100));
+    expect(exact.matchedCount, equals(exact.expectedCount));
+    expect(exact.wordMatches.every((w) => w.matched), isTrue);
+
+    final partial = SpeechService.evaluateSpeech(
+      expected: 'Usually I wake up around seven',
+      recognized: 'I wake up',
+    );
+    expect(partial.accuracyPercent, inInclusiveRange(35, 85));
+    expect(partial.matchedCount, equals(3));
+
+    final empty = SpeechService.evaluateSpeech(
+      expected: 'Good morning',
+      recognized: '',
+    );
+    expect(empty.accuracyPercent, equals(0));
+  });
+
+  test('SpeechService.matchBestOption picks the closest spoken phone reply', () {
+    final options = <String>[
+      'No, Thursday is never.',
+      'Yes, Thursday at 10:30 AM works great for me. Thank you!',
+      'Maybe I come when I want.',
+    ];
+    final match = SpeechService.matchBestOption(
+      recognized: 'Yes Thursday at 10:30 works great for me thank you',
+      options: options,
+    );
+    expect(match.optionIndex, equals(1));
+    expect(match.similarityPercent, greaterThanOrEqualTo(75));
   });
 }

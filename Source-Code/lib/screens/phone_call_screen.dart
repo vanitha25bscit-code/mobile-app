@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/learning_models.dart';
 import '../providers/app_state.dart';
+import '../services/speech_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_card.dart';
 
@@ -10,10 +11,12 @@ class PhoneCallScreen extends StatefulWidget {
     super.key,
     required this.scenario,
     required this.appState,
+    this.speechService,
   });
 
   final PhoneScenario scenario;
   final AppState appState;
+  final SpeechService? speechService;
 
   @override
   State<PhoneCallScreen> createState() => _PhoneCallScreenState();
@@ -27,6 +30,28 @@ class _PhoneCallScreenState extends State<PhoneCallScreen> {
   bool _showPhrases = false;
   int _bestCount = 0;
   final List<_TranscriptTurn> _transcript = <_TranscriptTurn>[];
+
+  late final SpeechService _speechService;
+  late final bool _ownsSpeechService;
+  bool _isListening = false;
+  String _spokenTranscript = '';
+  int? _matchedSimilarity;
+  String? _speechNotice;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsSpeechService = widget.speechService == null;
+    _speechService = widget.speechService ?? SpeechService();
+  }
+
+  @override
+  void dispose() {
+    if (_ownsSpeechService) {
+      _speechService.cancel();
+    }
+    super.dispose();
+  }
 
   Gradient _headerGradient(String difficulty) {
     switch (difficulty) {
@@ -59,17 +84,86 @@ class _PhoneCallScreenState extends State<PhoneCallScreen> {
     });
   }
 
+  Future<void> _toggleSpeakReply() async {
+    if (_answered) return;
+    if (_isListening) {
+      await _speechService.stopListening();
+      if (!mounted) return;
+      setState(() => _isListening = false);
+      return;
+    }
+
+    setState(() {
+      _speechNotice = null;
+      _spokenTranscript = '';
+      _matchedSimilarity = null;
+    });
+
+    final exchange = widget.scenario.exchanges[_turnIndex];
+    final started = await _speechService.startListening(
+      onResult: (words, isFinal, _) {
+        if (!mounted || _answered) return;
+        final match = SpeechService.matchBestOption(
+          recognized: words,
+          options: exchange.options,
+        );
+        setState(() {
+          _spokenTranscript = words;
+          _matchedSimilarity = match.similarityPercent;
+          if (isFinal) {
+            _isListening = false;
+          }
+        });
+        if (isFinal && words.trim().isNotEmpty && match.similarityPercent >= 45) {
+          _pickResponse(match.optionIndex);
+        }
+      },
+      onStatus: (status) {
+        if (!mounted) return;
+        if (status == 'done' || status == 'notListening') {
+          setState(() => _isListening = false);
+        }
+      },
+      onError: (err) {
+        if (!mounted) return;
+        setState(() {
+          _isListening = false;
+          _speechNotice = 'Speech recognition notice: $err';
+        });
+      },
+    );
+
+    if (!mounted) return;
+    if (started) {
+      setState(() => _isListening = true);
+    } else {
+      setState(() {
+        _isListening = false;
+        _speechNotice = _speechService.lastError ??
+            'Microphone or speech recognition is unavailable on this device.';
+      });
+    }
+  }
+
   Future<void> _advanceCall() async {
+    await _speechService.stopListening();
     if (_turnIndex + 1 >= widget.scenario.exchanges.length) {
       await widget.appState.completePhoneCall(widget.scenario);
       if (!mounted) return;
-      setState(() => _finished = true);
+      setState(() {
+        _finished = true;
+        _isListening = false;
+      });
       return;
     }
     setState(() {
       _turnIndex += 1;
       _pickedOption = null;
       _answered = false;
+      _isListening = false;
+      _spokenTranscript = '';
+      _matchedSimilarity = null;
+      _speechNotice = null;
     });
   }
 
@@ -80,6 +174,10 @@ class _PhoneCallScreenState extends State<PhoneCallScreen> {
       _answered = false;
       _finished = false;
       _bestCount = 0;
+      _isListening = false;
+      _spokenTranscript = '';
+      _matchedSimilarity = null;
+      _speechNotice = null;
       _transcript.clear();
     });
   }
@@ -365,12 +463,66 @@ class _PhoneCallScreenState extends State<PhoneCallScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          Text(
-            'Choose your spoken reply:',
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: scheme.onSurfaceVariant,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Speak or tap your reply:',
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
                 ),
+              ),
+              if (!_answered)
+                FilledButton.tonalIcon(
+                  onPressed: _toggleSpeakReply,
+                  icon: Icon(
+                    _isListening ? Icons.stop_rounded : Icons.mic_rounded,
+                    size: 18,
+                  ),
+                  label: Text(_isListening ? 'Stop' : 'Speak Reply'),
+                ),
+            ],
           ),
+          if (_spokenTranscript.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'You said: "$_spokenTranscript"',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    if (_matchedSimilarity != null)
+                      Text(
+                        'Best reply match: $_matchedSimilarity%',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: _matchedSimilarity! >= 45
+                              ? AppTheme.successGreen
+                              : AppTheme.warmAmber,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          if (_speechNotice != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              _speechNotice!,
+              style: TextStyle(
+                fontSize: 12,
+                color: scheme.error,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           ...List<Widget>.generate(exchange.options.length, (i) {
             final isPicked = _pickedOption == i;

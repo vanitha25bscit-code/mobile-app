@@ -13,6 +13,7 @@
 
 ## Key Features
 
+- **AI Speech-to-Text Recognition:** Real-time English speech recognition powered by `speech_to_text` (Android `SpeechRecognizer` & Web Speech API) with contraction-aware normalization, word-by-word pronunciation highlights, accuracy scoring (`0–100%`), and spoken reply matching in both **Daily Speaking** and **Telephone Conversations**.
 - **Modern Design System:** Cohesive Electric Indigo, Sunset Coral, Mint Emerald, and Iris Violet palette with reusable `GradientCard` banners, `IconBadge` iconography, refined Material 3 typography scale, rounded-22 cards, floating snackbars, and full Light / Dark / Auto theme support.
 - **Login & Sign Up (Email + Password):** Beautiful, responsive authentication flow with Sign In / Create Account mode switcher, inline validation, password visibility toggles, live password strength meter, Keep me signed in, local Forgot Password reset sheet, theme toggle, Continue as Guest option, and per-user salted SHA-256 credential storage (offline-first).
 - **Home Dashboard:** Interactive user profile header card (avatar, streak badge, email/guest status, CEFR badge, quick theme toggle), daily XP goal ring, Continue Learning hero banner, streak/XP/lessons stats, 6 **Learning Categories** cards (`Speaking & Daily`, `Business English`, `Grammar & Syntax`, `Vocabulary`, `Smart Flashcards`, `Skill Quizzes`) with live progress bars, Today's Goals checklist, Word of the Day with synonyms, and 7-day Weekly Momentum chart.
