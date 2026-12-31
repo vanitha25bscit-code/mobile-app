@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4df5c15] - 2026-12-31 12:28:30 IST
+
+- **Progression**: `c8bd6d3` --> `de16f42` --> `4df5c15`
+- **Old Commit Hash**: `c8bd6d3`
+- **New Commit Hash**: `4df5c15`
+- **Timestamp (IST)**: `2026-12-31 12:28:30 IST`
+- **Commit Message**: `fix(speech): handle pauses, permissions, and complete sentence detection`
+
+### Progression Summary
+Upgraded `SpeechService` (`lib/services/speech_service.dart`) with explicit microphone permission checks (`hasPermission`), user-friendly error messages, `SpeechListenState` (`idle`, `listening`, `paused`), 60s listen window, 5s pause tolerance, and automatic buffered-speech finalization on engine `done`/`notListening`.
+Added `isCompleteSentence` (detecting terminal punctuation and avoiding premature cutoffs after dangling connectors like `and`, `because`, `to`, `the`) and `formatSentence` (capitalization + `.`/`?` punctuation), backed by a 1.8s–2.0s silence debounce timer.
+Updated `VoiceChatScreen`, `SpeakingSessionScreen`, and `PhoneCallScreen` to stop TTS before opening the mic, display live pause status, and finalize buffered speech when tapping Stop.
+Added unit tests in `test/widget_test.dart` and updated `README.md`; all 36 Dart files passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Three untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log`, `2026-12-31__11-00-00.log`, and `2026-12-31__12-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [c8bd6d3] - 2026-12-31 12:18:34 IST
 
 - **Progression**: `3d2de28` --> `63ec2ac` --> `c8bd6d3`
