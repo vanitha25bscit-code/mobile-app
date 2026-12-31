@@ -118,45 +118,103 @@ class _CalloraLangAppState extends State<CalloraLangApp> {
                               setState(() => _selectedIndex = 0);
                             }
                           },
-                          child: Scaffold(
-                            body: IndexedStack(
-                              index: _selectedIndex,
-                              children: destinations,
-                            ),
-                            bottomNavigationBar: NavigationBar(
-                            selectedIndex: _selectedIndex,
-                            onDestinationSelected: (index) =>
-                                setState(() => _selectedIndex = index),
-                            destinations: const <NavigationDestination>[
-                              NavigationDestination(
-                                icon: Icon(Icons.home_outlined),
-                                selectedIcon: Icon(Icons.home_rounded),
-                                label: 'Home',
-                              ),
-                              NavigationDestination(
-                                icon: Icon(Icons.school_outlined),
-                                selectedIcon: Icon(Icons.school_rounded),
-                                label: 'Learn',
-                              ),
-                              NavigationDestination(
-                                icon: Icon(Icons.bolt_outlined),
-                                selectedIcon: Icon(Icons.bolt_rounded),
-                                label: 'Practice',
-                              ),
-                              NavigationDestination(
-                                icon: Icon(Icons.menu_book_outlined),
-                                selectedIcon: Icon(Icons.menu_book_rounded),
-                                label: 'Dictionary',
-                              ),
-                              NavigationDestination(
-                                icon: Icon(Icons.person_outline_rounded),
-                                selectedIcon: Icon(Icons.person_rounded),
-                                label: 'Profile',
-                              ),
-                            ],
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final isWide = constraints.maxWidth >= 720;
+                              final bodyContent = Center(
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: isWide ? 960 : double.infinity,
+                                  ),
+                                  child: IndexedStack(
+                                    index: _selectedIndex,
+                                    children: destinations,
+                                  ),
+                                ),
+                              );
+
+                              if (isWide) {
+                                return Scaffold(
+                                  body: Row(
+                                    children: [
+                                      NavigationRail(
+                                        selectedIndex: _selectedIndex,
+                                        onDestinationSelected: (index) =>
+                                            setState(() => _selectedIndex = index),
+                                        labelType: NavigationRailLabelType.all,
+                                        destinations: const <NavigationRailDestination>[
+                                          NavigationRailDestination(
+                                            icon: Icon(Icons.home_outlined),
+                                            selectedIcon: Icon(Icons.home_rounded),
+                                            label: Text('Home'),
+                                          ),
+                                          NavigationRailDestination(
+                                            icon: Icon(Icons.school_outlined),
+                                            selectedIcon: Icon(Icons.school_rounded),
+                                            label: Text('Learn'),
+                                          ),
+                                          NavigationRailDestination(
+                                            icon: Icon(Icons.bolt_outlined),
+                                            selectedIcon: Icon(Icons.bolt_rounded),
+                                            label: Text('Practice'),
+                                          ),
+                                          NavigationRailDestination(
+                                            icon: Icon(Icons.menu_book_outlined),
+                                            selectedIcon: Icon(Icons.menu_book_rounded),
+                                            label: Text('Dictionary'),
+                                          ),
+                                          NavigationRailDestination(
+                                            icon: Icon(Icons.person_outline_rounded),
+                                            selectedIcon: Icon(Icons.person_rounded),
+                                            label: Text('Profile'),
+                                          ),
+                                        ],
+                                      ),
+                                      const VerticalDivider(width: 1),
+                                      Expanded(child: bodyContent),
+                                    ],
+                                  ),
+                                );
+                              }
+
+                              return Scaffold(
+                                body: bodyContent,
+                                bottomNavigationBar: NavigationBar(
+                                  selectedIndex: _selectedIndex,
+                                  onDestinationSelected: (index) =>
+                                      setState(() => _selectedIndex = index),
+                                  destinations: const <NavigationDestination>[
+                                    NavigationDestination(
+                                      icon: Icon(Icons.home_outlined),
+                                      selectedIcon: Icon(Icons.home_rounded),
+                                      label: 'Home',
+                                    ),
+                                    NavigationDestination(
+                                      icon: Icon(Icons.school_outlined),
+                                      selectedIcon: Icon(Icons.school_rounded),
+                                      label: 'Learn',
+                                    ),
+                                    NavigationDestination(
+                                      icon: Icon(Icons.bolt_outlined),
+                                      selectedIcon: Icon(Icons.bolt_rounded),
+                                      label: 'Practice',
+                                    ),
+                                    NavigationDestination(
+                                      icon: Icon(Icons.menu_book_outlined),
+                                      selectedIcon: Icon(Icons.menu_book_rounded),
+                                      label: 'Dictionary',
+                                    ),
+                                    NavigationDestination(
+                                      icon: Icon(Icons.person_outline_rounded),
+                                      selectedIcon: Icon(Icons.person_rounded),
+                                      label: 'Profile',
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
                           ),
-                        ),
-                      );
+                        );
                       },
                     )),
         );
