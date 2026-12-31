@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c8bd6d3] - 2026-12-31 12:18:34 IST
+
+- **Progression**: `3d2de28` --> `63ec2ac` --> `c8bd6d3`
+- **Old Commit Hash**: `3d2de28`
+- **New Commit Hash**: `c8bd6d3`
+- **Timestamp (IST)**: `2026-12-31 12:18:34 IST`
+- **Commit Message**: `feat(tts): add natural AI text-to-speech with play, pause, and stop controls`
+
+### Progression Summary
+Upgraded `TtsService` (`lib/services/tts_service.dart`) into a reactive `ChangeNotifier` with natural `en-US` voice selection, `TtsPlaybackState` (`idle`, `playing`, `paused`), `play`, `pause`, `resume`, `stop`, `togglePlayPause`, and speed cycling (`0.8x` / `1.0x` / `1.2x`).
+Created reusable `TtsControlBar` widget (`lib/widgets/tts_control_bar.dart`) with accessible Play/Pause/Resume, Stop, status text, and speed toggle controls.
+Integrated `TtsControlBar` and Play/Pause/Stop buttons across `VoiceChatScreen`, `SpeakingSessionScreen`, `PhoneCallScreen`, and `VocabularyScreen`.
+Updated `test/widget_test.dart` and `README.md`; all 36 Dart files passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Three untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log`, `2026-12-31__11-00-00.log`, and `2026-12-31__12-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [3d2de28] - 2026-12-31 12:15:24 IST
 
 - **Progression**: `10c0e81` --> `122f135` --> `3d2de28`
