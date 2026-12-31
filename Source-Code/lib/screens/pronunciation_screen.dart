@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../data/learning_content.dart';
 import '../models/learning_models.dart';
 import '../providers/app_state.dart';
+import '../services/audio_recording_service.dart';
 import '../services/speech_service.dart';
 import '../services/tts_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/audio_recorder_card.dart';
 import '../widgets/gradient_card.dart';
 import '../widgets/icon_badge.dart';
 import '../widgets/tts_control_bar.dart';
@@ -29,6 +31,7 @@ class PronunciationScreen extends StatefulWidget {
 class _PronunciationScreenState extends State<PronunciationScreen> {
   late final SpeechService _speechService;
   late final TtsService _ttsService;
+  late final AudioRecordingService _recordingService;
   late final bool _ownsSpeech;
   late final bool _ownsTts;
 
@@ -54,12 +57,14 @@ class _PronunciationScreenState extends State<PronunciationScreen> {
     _ownsTts = widget.ttsService == null;
     _speechService = widget.speechService ?? SpeechService();
     _ttsService = widget.ttsService ?? TtsService();
+    _recordingService = AudioRecordingService();
   }
 
   @override
   void dispose() {
     if (_ownsSpeech) _speechService.cancel();
     if (_ownsTts) _ttsService.stop();
+    _recordingService.dispose();
     super.dispose();
   }
 
@@ -593,6 +598,12 @@ class _PronunciationScreenState extends State<PronunciationScreen> {
               ),
             ),
           ],
+          const SizedBox(height: 16),
+          AudioRecorderCard(
+            recordingService: _recordingService,
+            title: 'Record & Compare Take',
+            subtitle: 'Record yourself saying the sentence, play it back, or delete and try again.',
+          ),
           const SizedBox(height: 16),
           Card(
             child: Padding(

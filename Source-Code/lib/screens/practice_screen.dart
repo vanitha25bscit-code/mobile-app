@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/learning_content.dart';
 import '../providers/app_state.dart';
+import '../services/audio_recording_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/audio_recorder_card.dart';
 import '../widgets/gradient_card.dart';
 import '../widgets/icon_badge.dart';
 import 'daily_vocab_screen.dart';
@@ -18,6 +20,31 @@ class PracticeScreen extends StatelessWidget {
   const PracticeScreen({super.key, required this.appState});
 
   final AppState appState;
+
+  void _openRecorderSheet(BuildContext context) {
+    final service = AudioRecordingService();
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AudioRecorderCard(
+                recordingService: service,
+                title: 'Voice Recorder Studio',
+                subtitle:
+                    'Record your spoken English, play back any take, or delete recordings anytime.',
+              ),
+            ],
+          ),
+        );
+      },
+    ).whenComplete(() => service.dispose());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -191,6 +218,17 @@ class PracticeScreen extends StatelessWidget {
                 builder: (_) => DailyVocabScreen(appState: appState),
               ),
             ),
+          ),
+          const SizedBox(height: 14),
+          _PracticeTile(
+            icon: Icons.mic_none_rounded,
+            gradient: AppTheme.emeraldGradient,
+            color: AppTheme.successGreen,
+            title: 'Voice Recorder Studio',
+            subtitle: 'Record your English speech, play back takes, and delete recordings anytime.',
+            metric: 'Record · Stop · Playback · Delete',
+            actionLabel: 'Open recorder',
+            onTap: () => _openRecorderSheet(context),
           ),
           const SizedBox(height: 22),
           Card(

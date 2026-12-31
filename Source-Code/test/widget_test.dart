@@ -10,8 +10,10 @@ import 'package:calloralang/screens/ai_phone_roleplay_screen.dart';
 import 'package:calloralang/screens/daily_vocab_screen.dart';
 import 'package:calloralang/screens/quiz_screen.dart';
 import 'package:calloralang/services/ai_voice_coach.dart';
+import 'package:calloralang/services/audio_recording_service.dart';
 import 'package:calloralang/services/speech_service.dart';
 import 'package:calloralang/services/tts_service.dart';
+import 'package:calloralang/widgets/audio_recorder_card.dart';
 import 'package:calloralang/widgets/tts_control_bar.dart';
 
 void main() {
@@ -526,5 +528,42 @@ void main() {
     await tester.tap(find.text('End'));
     await tester.pump();
     expect(find.text('Call Completed!'), findsOneWidget);
+  });
+
+  testWidgets('AudioRecorderCard renders Record, Stop, Playback, and Delete controls', (tester) async {
+    final recorder = AudioRecordingService();
+    addTearDown(recorder.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AudioRecorderCard(recordingService: recorder),
+        ),
+      ),
+    );
+
+    expect(find.text('Voice Recorder'), findsOneWidget);
+    expect(find.text('Ready to record'), findsOneWidget);
+    expect(find.text('Record'), findsOneWidget);
+    expect(find.text('Playback'), findsOneWidget);
+    expect(find.text('Delete'), findsOneWidget);
+
+    recorder.addClipForTest(
+      RecordedClip(
+        id: 'clip_1',
+        path: 'sample.m4a',
+        durationSeconds: 7,
+        createdAt: DateTime(2026, 12, 31),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Recorded (00:07)'), findsOneWidget);
+    expect(find.text('00:07'), findsOneWidget);
+
+    await tester.tap(find.text('Delete'));
+    await tester.pump();
+    expect(find.text('Ready to record'), findsOneWidget);
+    expect(recorder.hasRecording, isFalse);
   });
 }

@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/learning_models.dart';
 import '../providers/app_state.dart';
+import '../services/audio_recording_service.dart';
 import '../services/speech_service.dart';
 import '../services/tts_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/audio_recorder_card.dart';
 import '../widgets/gradient_card.dart';
 import '../widgets/tts_control_bar.dart';
 
@@ -34,6 +36,7 @@ class _SpeakingSessionScreenState extends State<SpeakingSessionScreen> {
   final TextEditingController _notesController = TextEditingController();
   late final SpeechService _speechService;
   late final TtsService _ttsService;
+  late final AudioRecordingService _recordingService;
   late final bool _ownsSpeechService;
   late final bool _ownsTtsService;
 
@@ -58,6 +61,7 @@ class _SpeakingSessionScreenState extends State<SpeakingSessionScreen> {
     _ownsTtsService = widget.ttsService == null;
     _speechService = widget.speechService ?? SpeechService();
     _ttsService = widget.ttsService ?? TtsService();
+    _recordingService = AudioRecordingService();
   }
 
   @override
@@ -69,6 +73,7 @@ class _SpeakingSessionScreenState extends State<SpeakingSessionScreen> {
     if (_ownsTtsService) {
       _ttsService.stop();
     }
+    _recordingService.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -711,6 +716,12 @@ class _SpeakingSessionScreenState extends State<SpeakingSessionScreen> {
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: 18),
+          AudioRecorderCard(
+            recordingService: _recordingService,
+            title: 'Record Your Voice',
+            subtitle: 'Record your speaking take, play it back to review fluency, or delete and retry.',
           ),
           const SizedBox(height: 18),
           Text(
