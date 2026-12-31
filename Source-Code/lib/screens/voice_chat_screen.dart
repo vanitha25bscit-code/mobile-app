@@ -6,6 +6,7 @@ import '../services/speech_service.dart';
 import '../services/tts_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_card.dart';
+import '../widgets/tts_control_bar.dart';
 
 class VoiceChatScreen extends StatefulWidget {
   const VoiceChatScreen({
@@ -246,6 +247,13 @@ class _VoiceChatScreenState extends State<VoiceChatScreen> {
     }
   }
 
+  String get _latestAiText {
+    for (var i = _messages.length - 1; i >= 0; i--) {
+      if (!_messages[i].fromUser) return _messages[i].text;
+    }
+    return _persona.opener;
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -399,6 +407,15 @@ class _VoiceChatScreenState extends State<VoiceChatScreen> {
               ),
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: TtsControlBar(
+              ttsService: _ttsService,
+              text: _latestAiText,
+              playbackId: 'voice_latest_${_messages.length}',
+              label: 'AI Voice Playback',
+            ),
+          ),
           Expanded(
             child: ListView.separated(
               controller: _scrollController,
@@ -459,15 +476,47 @@ class _VoiceChatScreenState extends State<VoiceChatScreen> {
                                 ),
                               ),
                             ),
-                            IconButton(
-                              tooltip: 'Play voice reply',
-                              visualDensity: VisualDensity.compact,
-                              onPressed: () => _ttsService.speak(msg.text),
-                              icon: Icon(
-                                Icons.volume_up_rounded,
-                                size: 19,
-                                color: scheme.primary,
-                              ),
+                            ListenableBuilder(
+                              listenable: _ttsService,
+                              builder: (context, _) {
+                                final msgId = 'voice_msg_$index';
+                                final isMine = _ttsService.activeId == msgId;
+                                final isPlaying = isMine && _ttsService.isPlaying;
+                                final isPaused = isMine && _ttsService.isPaused;
+                                return Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      tooltip: isPlaying
+                                          ? 'Pause'
+                                          : (isPaused ? 'Resume' : 'Play'),
+                                      visualDensity: VisualDensity.compact,
+                                      onPressed: () => _ttsService.togglePlayPause(
+                                        msg.text,
+                                        id: msgId,
+                                      ),
+                                      icon: Icon(
+                                        isPlaying
+                                            ? Icons.pause_circle_filled_rounded
+                                            : Icons.play_circle_filled_rounded,
+                                        size: 22,
+                                        color: scheme.primary,
+                                      ),
+                                    ),
+                                    if (isPlaying || isPaused)
+                                      IconButton(
+                                        tooltip: 'Stop',
+                                        visualDensity: VisualDensity.compact,
+                                        onPressed: () => _ttsService.stop(),
+                                        icon: Icon(
+                                          Icons.stop_circle_outlined,
+                                          size: 21,
+                                          color: scheme.error,
+                                        ),
+                                      ),
+                                  ],
+                                );
+                              },
                             ),
                           ],
                         ),

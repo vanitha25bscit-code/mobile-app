@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../models/learning_models.dart';
 import '../providers/app_state.dart';
 import '../services/speech_service.dart';
+import '../services/tts_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_card.dart';
+import '../widgets/tts_control_bar.dart';
 
 class PhoneCallScreen extends StatefulWidget {
   const PhoneCallScreen({
@@ -12,11 +14,13 @@ class PhoneCallScreen extends StatefulWidget {
     required this.scenario,
     required this.appState,
     this.speechService,
+    this.ttsService,
   });
 
   final PhoneScenario scenario;
   final AppState appState;
   final SpeechService? speechService;
+  final TtsService? ttsService;
 
   @override
   State<PhoneCallScreen> createState() => _PhoneCallScreenState();
@@ -32,7 +36,9 @@ class _PhoneCallScreenState extends State<PhoneCallScreen> {
   final List<_TranscriptTurn> _transcript = <_TranscriptTurn>[];
 
   late final SpeechService _speechService;
+  late final TtsService _ttsService;
   late final bool _ownsSpeechService;
+  late final bool _ownsTtsService;
   bool _isListening = false;
   String _spokenTranscript = '';
   int? _matchedSimilarity;
@@ -42,13 +48,18 @@ class _PhoneCallScreenState extends State<PhoneCallScreen> {
   void initState() {
     super.initState();
     _ownsSpeechService = widget.speechService == null;
+    _ownsTtsService = widget.ttsService == null;
     _speechService = widget.speechService ?? SpeechService();
+    _ttsService = widget.ttsService ?? TtsService();
   }
 
   @override
   void dispose() {
     if (_ownsSpeechService) {
       _speechService.cancel();
+    }
+    if (_ownsTtsService) {
+      _ttsService.stop();
     }
     super.dispose();
   }
@@ -457,6 +468,13 @@ class _PhoneCallScreenState extends State<PhoneCallScreen> {
                           fontWeight: FontWeight.w700,
                           height: 1.4,
                         ),
+                  ),
+                  const SizedBox(height: 12),
+                  TtsControlBar(
+                    ttsService: _ttsService,
+                    text: exchange.callerLine,
+                    playbackId: 'call_${scenario.id}_$_turnIndex',
+                    label: 'Play caller audio',
                   ),
                 ],
               ),

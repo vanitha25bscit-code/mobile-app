@@ -13,6 +13,7 @@
 
 ## Key Features
 
+- **Clear & Natural AI Text-to-Speech (`TtsService` + `TtsControlBar`):** Natural `en-US` voice selection (`flutter_tts`) with full **Play / Pause / Resume / Stop** controls and speed cycling (`0.8x` / `1.0x` / `1.2x`) across AI Voice Chat, Daily Speaking, Telephone Conversations, and Dictionary.
 - **Real-Time AI Voice Conversations:** Speak naturally in English with 4 AI conversation partners (`Aria`, `Marcus`, `Elena`, `Dr. Reed`) using live Speech-to-Text (`speech_to_text`) + spoken Text-to-Speech replies (`flutter_tts`), adjustable voice speed (`0.8x` / `1.0x` / `1.2x`), instant grammar tips, and vocabulary upgrades.
 - **AI Speech-to-Text Recognition:** Real-time English speech recognition powered by `speech_to_text` (Android `SpeechRecognizer` & Web Speech API) with contraction-aware normalization, word-by-word pronunciation highlights, accuracy scoring (`0–100%`), and spoken reply matching in both **Daily Speaking** and **Telephone Conversations**.
 - **Modern Design System:** Cohesive Electric Indigo, Sunset Coral, Mint Emerald, and Iris Violet palette with reusable `GradientCard` banners, `IconBadge` iconography, refined Material 3 typography scale, rounded-22 cards, floating snackbars, and full Light / Dark / Auto theme support.

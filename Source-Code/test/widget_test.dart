@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -7,6 +8,8 @@ import 'package:calloralang/models/learning_models.dart';
 import 'package:calloralang/providers/app_state.dart';
 import 'package:calloralang/services/ai_voice_coach.dart';
 import 'package:calloralang/services/speech_service.dart';
+import 'package:calloralang/services/tts_service.dart';
+import 'package:calloralang/widgets/tts_control_bar.dart';
 
 void main() {
   setUp(() {
@@ -302,5 +305,57 @@ void main() {
     final badge =
         appState.achievements.firstWhere((a) => a.id == 'voice_chat');
     expect(badge.unlocked, isTrue);
+  });
+
+  test('TtsService manages Play, Pause, Resume, Stop, and speed cycling', () async {
+    final tts = TtsService();
+    expect(tts.state, equals(TtsPlaybackState.idle));
+    expect(tts.speedLabel, equals('1.0x'));
+
+    await tts.play('Hello CalloraLang', id: 'test_1');
+    expect(tts.isPlaying, isTrue);
+    expect(tts.activeId, equals('test_1'));
+
+    await tts.pause();
+    expect(tts.isPaused, isTrue);
+
+    await tts.resume();
+    expect(tts.isPlaying, isTrue);
+
+    await tts.stop();
+    expect(tts.state, equals(TtsPlaybackState.idle));
+    expect(tts.isActive, isFalse);
+
+    await tts.cycleSpeed();
+    expect(tts.speedLabel, equals('1.2x'));
+    await tts.cycleSpeed();
+    expect(tts.speedLabel, equals('0.8x'));
+  });
+
+  testWidgets('TtsControlBar displays Play, Pause, Stop, and speed controls', (tester) async {
+    final tts = TtsService();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TtsControlBar(
+            ttsService: tts,
+            text: 'Practice English every day.',
+            playbackId: 'bar_1',
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.stop_rounded), findsOneWidget);
+    expect(find.text('1.0x'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.play_arrow_rounded));
+    await tester.pump();
+    expect(find.byIcon(Icons.pause_rounded), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.stop_rounded));
+    await tester.pump();
+    expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
   });
 }

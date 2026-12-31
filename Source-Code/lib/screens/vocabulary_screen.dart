@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../data/learning_content.dart';
 import '../models/learning_models.dart';
 import '../providers/app_state.dart';
+import '../services/tts_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_card.dart';
+import '../widgets/tts_control_bar.dart';
 
 class VocabularyScreen extends StatefulWidget {
   const VocabularyScreen({super.key, required this.appState});
@@ -17,11 +19,13 @@ class VocabularyScreen extends StatefulWidget {
 
 class _VocabularyScreenState extends State<VocabularyScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final TtsService _ttsService = TtsService();
   String _category = 'All';
   String _query = '';
 
   @override
   void dispose() {
+    _ttsService.stop();
     _searchController.dispose();
     super.dispose();
   }
@@ -84,6 +88,13 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
                       color: scheme.primary,
                       fontWeight: FontWeight.w600,
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  TtsControlBar(
+                    ttsService: _ttsService,
+                    text: '${word.word}. ${word.example}',
+                    playbackId: 'vocab_${word.id}',
+                    label: 'Hear word & example',
                   ),
                   const SizedBox(height: 14),
                   Text(

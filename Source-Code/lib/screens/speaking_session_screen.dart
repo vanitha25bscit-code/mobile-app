@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../models/learning_models.dart';
 import '../providers/app_state.dart';
 import '../services/speech_service.dart';
+import '../services/tts_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_card.dart';
+import '../widgets/tts_control_bar.dart';
 
 class SpeakingSessionScreen extends StatefulWidget {
   const SpeakingSessionScreen({
@@ -14,11 +16,13 @@ class SpeakingSessionScreen extends StatefulWidget {
     required this.topic,
     required this.appState,
     this.speechService,
+    this.ttsService,
   });
 
   final SpeakingTopic topic;
   final AppState appState;
   final SpeechService? speechService;
+  final TtsService? ttsService;
 
   @override
   State<SpeakingSessionScreen> createState() => _SpeakingSessionScreenState();
@@ -29,7 +33,9 @@ class _SpeakingSessionScreenState extends State<SpeakingSessionScreen> {
   final Set<int> _checkedPoints = <int>{};
   final TextEditingController _notesController = TextEditingController();
   late final SpeechService _speechService;
+  late final TtsService _ttsService;
   late final bool _ownsSpeechService;
+  late final bool _ownsTtsService;
 
   bool _showSample = false;
   bool _isTimerRunning = false;
@@ -48,7 +54,9 @@ class _SpeakingSessionScreenState extends State<SpeakingSessionScreen> {
   void initState() {
     super.initState();
     _ownsSpeechService = widget.speechService == null;
+    _ownsTtsService = widget.ttsService == null;
     _speechService = widget.speechService ?? SpeechService();
+    _ttsService = widget.ttsService ?? TtsService();
   }
 
   @override
@@ -56,6 +64,9 @@ class _SpeakingSessionScreenState extends State<SpeakingSessionScreen> {
     _timer?.cancel();
     if (_ownsSpeechService) {
       _speechService.cancel();
+    }
+    if (_ownsTtsService) {
+      _ttsService.stop();
     }
     _notesController.dispose();
     super.dispose();
@@ -328,7 +339,14 @@ class _SpeakingSessionScreenState extends State<SpeakingSessionScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
+                  TtsControlBar(
+                    ttsService: _ttsService,
+                    text: _activeTargetText,
+                    playbackId: 'speak_${topic.id}_$_selectedTargetIndex',
+                    label: 'Listen to target pronunciation',
+                  ),
+                  const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
                     height: 50,
@@ -369,7 +387,14 @@ class _SpeakingSessionScreenState extends State<SpeakingSessionScreen> {
                     ),
                   ],
                   if (_recognizedText.isNotEmpty) ...[
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
+                  TtsControlBar(
+                    ttsService: _ttsService,
+                    text: _activeTargetText,
+                    playbackId: 'speak_${topic.id}_$_selectedTargetIndex',
+                    label: 'Listen to target pronunciation',
+                  ),
+                  const SizedBox(height: 12),
                     Text(
                       'RECOGNIZED SPEECH',
                       style: TextStyle(
@@ -611,7 +636,14 @@ class _SpeakingSessionScreenState extends State<SpeakingSessionScreen> {
                       ],
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
+                  TtsControlBar(
+                    ttsService: _ttsService,
+                    text: _activeTargetText,
+                    playbackId: 'speak_${topic.id}_$_selectedTargetIndex',
+                    label: 'Listen to target pronunciation',
+                  ),
+                  const SizedBox(height: 12),
                   TextField(
                     controller: _notesController,
                     maxLines: 3,
