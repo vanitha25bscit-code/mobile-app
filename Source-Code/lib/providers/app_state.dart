@@ -3,19 +3,26 @@ import 'package:material_ui/material_ui.dart';
 import '../data/learning_content.dart';
 import '../models/learner_profile.dart';
 import '../models/learning_models.dart';
+import '../services/auth_service.dart';
 import '../services/progress_store.dart';
 
 /// Central reactive state controller for CalloraLang.
 class AppState extends ChangeNotifier {
-  AppState({ProgressStore? store}) : _store = store ?? ProgressStore();
+  AppState({ProgressStore? store, AuthService? authService})
+      : _store = store ?? ProgressStore(),
+        _authService = authService ?? AuthService();
 
   final ProgressStore _store;
+  final AuthService _authService;
   LearnerProgress _progress = const LearnerProgress();
   bool _loaded = false;
 
   LearnerProgress get progress => _progress;
   bool get isLoaded => _loaded;
   ThemeMode get themeMode => _progress.themeMode;
+  bool get isAuthenticated => _progress.isAuthenticated;
+  bool get isGuest => _progress.isGuest;
+  String get userEmail => _progress.userEmail;
 
   Future<void> init() async {
     _progress = await _store.load();
@@ -104,6 +111,83 @@ class AppState extends ChangeNotifier {
     await _persist();
   }
 
+  Future<AuthResult> signUp({
+    required String name,
+    required String email,
+    required String password,
+    bool rememberMe = true,
+  }) async {
+    final result = await _authService.signUp(
+      name: name,
+      email: email,
+      password: password,
+    );
+    if (result.success && result.account != null) {
+      _progress = _progress.copyWith(
+        learnerName: result.account!.name,
+        userEmail: result.account!.email,
+        isAuthenticated: true,
+        isGuest: false,
+      );
+      if (rememberMe) {
+        await _persist();
+      } else {
+        notifyListeners();
+      }
+    }
+    return result;
+  }
+
+  Future<AuthResult> signIn({
+    required String email,
+    required String password,
+    bool rememberMe = true,
+  }) async {
+    final result = await _authService.signIn(
+      email: email,
+      password: password,
+    );
+    if (result.success && result.account != null) {
+      _progress = _progress.copyWith(
+        learnerName: result.account!.name,
+        userEmail: result.account!.email,
+        isAuthenticated: true,
+        isGuest: false,
+      );
+      if (rememberMe) {
+        await _persist();
+      } else {
+        notifyListeners();
+      }
+    }
+    return result;
+  }
+
+  Future<AuthResult> resetPassword({
+    required String email,
+    required String newPassword,
+  }) {
+    return _authService.resetPassword(email: email, newPassword: newPassword);
+  }
+
+  Future<void> continueAsGuest() async {
+    _progress = _progress.copyWith(
+      learnerName: _progress.learnerName.trim().isEmpty ? 'Guest Learner' : _progress.learnerName,
+      userEmail: '',
+      isAuthenticated: true,
+      isGuest: true,
+    );
+    await _persist();
+  }
+
+  Future<void> signOut() async {
+    _progress = _progress.copyWith(
+      isAuthenticated: false,
+      isGuest: false,
+    );
+    await _persist();
+  }
+
   Future<void> markLessonOpened(String lessonId) async {
     if (_progress.lastLessonId == lessonId) return;
     _progress = _progress.copyWith(lastLessonId: lessonId);
@@ -177,9 +261,15 @@ class AppState extends ChangeNotifier {
 
   Future<void> resetProgress() async {
     final keptName = _progress.learnerName;
+    final keptEmail = _progress.userEmail;
+    final keptAuth = _progress.isAuthenticated;
+    final keptGuest = _progress.isGuest;
     final keptTheme = _progress.themeMode;
     _progress = LearnerProgress(
       learnerName: keptName,
+      userEmail: keptEmail,
+      isAuthenticated: keptAuth,
+      isGuest: keptGuest,
       themeMode: keptTheme,
     );
     await _store.clear();

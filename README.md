@@ -13,6 +13,7 @@
 
 ## Key Features
 
+- **Login & Sign Up (Email + Password):** Beautiful, responsive authentication flow with Sign In / Create Account mode switcher, inline validation, password visibility toggles, live password strength meter, Keep me signed in, local Forgot Password reset sheet, theme toggle, Continue as Guest option, and per-user salted SHA-256 credential storage (offline-first).
 - **Home Dashboard:** Daily greeting, CEFR track badge, daily XP goal ring, Continue Learning hero card, streak & XP stats, Quick Practice shortcuts, and rotating Word of the Day.
 - **Structured CEFR Learning Path (A1–C1):** 8 curated lessons covering introductions, café ordering, travel directions, storytelling, workplace meetings, debates, phrasal verbs, and executive fluency — each with objectives, grammar tips, IPA vocabulary, dialogues, and comprehension checks.
 - **Interactive Practice Lab:**

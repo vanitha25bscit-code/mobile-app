@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'providers/app_state.dart';
+import 'screens/auth_screen.dart';
 import 'screens/flashcards_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/learn_screen.dart';
@@ -54,73 +55,120 @@ class _CalloraLangAppState extends State<CalloraLangApp> {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: _appState.themeMode,
-          home: Builder(
-            builder: (navContext) {
-              final destinations = <Widget>[
-                HomeScreen(
-                  appState: _appState,
-                  onNavigateTab: (index) => setState(() => _selectedIndex = index),
-                  onOpenQuiz: () => Navigator.of(navContext).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => QuizScreen(appState: _appState),
-                    ),
-                  ),
-                  onOpenFlashcards: () => Navigator.of(navContext).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => FlashcardsScreen(appState: _appState),
-                    ),
-                  ),
-                  onOpenSentenceBuilder: () => Navigator.of(navContext).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => SentenceBuilderScreen(appState: _appState),
-                    ),
-                  ),
-                ),
-                LearnScreen(appState: _appState),
-                PracticeScreen(appState: _appState),
-                VocabularyScreen(appState: _appState),
-                ProfileScreen(appState: _appState),
-              ];
+          home: !_appState.isLoaded
+              ? const _SplashView()
+              : (!_appState.isAuthenticated
+                  ? AuthScreen(appState: _appState)
+                  : Builder(
+                      builder: (navContext) {
+                        final destinations = <Widget>[
+                          HomeScreen(
+                            appState: _appState,
+                            onNavigateTab: (index) =>
+                                setState(() => _selectedIndex = index),
+                            onOpenQuiz: () => Navigator.of(navContext).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => QuizScreen(appState: _appState),
+                              ),
+                            ),
+                            onOpenFlashcards: () =>
+                                Navigator.of(navContext).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    FlashcardsScreen(appState: _appState),
+                              ),
+                            ),
+                            onOpenSentenceBuilder: () =>
+                                Navigator.of(navContext).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    SentenceBuilderScreen(appState: _appState),
+                              ),
+                            ),
+                          ),
+                          LearnScreen(appState: _appState),
+                          PracticeScreen(appState: _appState),
+                          VocabularyScreen(appState: _appState),
+                          ProfileScreen(appState: _appState),
+                        ];
 
-              return Scaffold(
-                body: IndexedStack(index: _selectedIndex, children: destinations),
-                bottomNavigationBar: NavigationBar(
-                  selectedIndex: _selectedIndex,
-                  onDestinationSelected: (index) =>
-                      setState(() => _selectedIndex = index),
-                  destinations: const <NavigationDestination>[
-                    NavigationDestination(
-                      icon: Icon(Icons.home_outlined),
-                      selectedIcon: Icon(Icons.home_rounded),
-                      label: 'Home',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.school_outlined),
-                      selectedIcon: Icon(Icons.school_rounded),
-                      label: 'Learn',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.bolt_outlined),
-                      selectedIcon: Icon(Icons.bolt_rounded),
-                      label: 'Practice',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.menu_book_outlined),
-                      selectedIcon: Icon(Icons.menu_book_rounded),
-                      label: 'Dictionary',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.person_outline_rounded),
-                      selectedIcon: Icon(Icons.person_rounded),
-                      label: 'Profile',
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
+                        return Scaffold(
+                          body: IndexedStack(
+                              index: _selectedIndex, children: destinations),
+                          bottomNavigationBar: NavigationBar(
+                            selectedIndex: _selectedIndex,
+                            onDestinationSelected: (index) =>
+                                setState(() => _selectedIndex = index),
+                            destinations: const <NavigationDestination>[
+                              NavigationDestination(
+                                icon: Icon(Icons.home_outlined),
+                                selectedIcon: Icon(Icons.home_rounded),
+                                label: 'Home',
+                              ),
+                              NavigationDestination(
+                                icon: Icon(Icons.school_outlined),
+                                selectedIcon: Icon(Icons.school_rounded),
+                                label: 'Learn',
+                              ),
+                              NavigationDestination(
+                                icon: Icon(Icons.bolt_outlined),
+                                selectedIcon: Icon(Icons.bolt_rounded),
+                                label: 'Practice',
+                              ),
+                              NavigationDestination(
+                                icon: Icon(Icons.menu_book_outlined),
+                                selectedIcon: Icon(Icons.menu_book_rounded),
+                                label: 'Dictionary',
+                              ),
+                              NavigationDestination(
+                                icon: Icon(Icons.person_outline_rounded),
+                                selectedIcon: Icon(Icons.person_rounded),
+                                label: 'Profile',
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    )),
         );
       },
+    );
+  }
+}
+
+class _SplashView extends StatelessWidget {
+  const _SplashView();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: scheme.primary,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Icon(
+                Icons.auto_stories_rounded,
+                color: Colors.white,
+                size: 34,
+              ),
+            ),
+            const SizedBox(height: 16),
+            const SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2.6),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

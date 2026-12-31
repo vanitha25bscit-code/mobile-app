@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 class LearnerProgress {
   const LearnerProgress({
     this.learnerName = 'Alex Rivera',
+    this.userEmail = '',
+    this.isAuthenticated = false,
+    this.isGuest = false,
     this.targetLevel = 'B1',
     this.dailyXpGoal = 60,
     this.themeMode = ThemeMode.system,
@@ -22,6 +25,9 @@ class LearnerProgress {
   });
 
   final String learnerName;
+  final String userEmail;
+  final bool isAuthenticated;
+  final bool isGuest;
   final String targetLevel;
   final int dailyXpGoal;
   final ThemeMode themeMode;
@@ -40,6 +46,9 @@ class LearnerProgress {
 
   LearnerProgress copyWith({
     String? learnerName,
+    String? userEmail,
+    bool? isAuthenticated,
+    bool? isGuest,
     String? targetLevel,
     int? dailyXpGoal,
     ThemeMode? themeMode,
@@ -58,6 +67,9 @@ class LearnerProgress {
   }) {
     return LearnerProgress(
       learnerName: learnerName ?? this.learnerName,
+      userEmail: userEmail ?? this.userEmail,
+      isAuthenticated: isAuthenticated ?? this.isAuthenticated,
+      isGuest: isGuest ?? this.isGuest,
       targetLevel: targetLevel ?? this.targetLevel,
       dailyXpGoal: dailyXpGoal ?? this.dailyXpGoal,
       themeMode: themeMode ?? this.themeMode,
@@ -78,6 +90,9 @@ class LearnerProgress {
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         'learnerName': learnerName,
+        'userEmail': userEmail,
+        'isAuthenticated': isAuthenticated,
+        'isGuest': isGuest,
         'targetLevel': targetLevel,
         'dailyXpGoal': dailyXpGoal,
         'themeMode': themeMode.name,
@@ -124,6 +139,9 @@ class LearnerProgress {
       learnerName: (json['learnerName'] as String?)?.trim().isNotEmpty == true
           ? json['learnerName'] as String
           : 'Alex Rivera',
+      userEmail: json['userEmail'] as String? ?? '',
+      isAuthenticated: json['isAuthenticated'] as bool? ?? false,
+      isGuest: json['isGuest'] as bool? ?? false,
       targetLevel: json['targetLevel'] as String? ?? 'B1',
       dailyXpGoal: (json['dailyXpGoal'] as num?)?.toInt() ?? 60,
       themeMode: mode,

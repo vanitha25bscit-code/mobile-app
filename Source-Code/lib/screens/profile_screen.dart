@@ -43,6 +43,31 @@ class ProfileScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _confirmSignOut(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(appState.isGuest ? 'Exit guest mode?' : 'Sign out?'),
+        content: const Text(
+          'Your lessons, XP, and streaks remain safely saved on this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(appState.isGuest ? 'Continue to Login' : 'Sign Out'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await appState.signOut();
+    }
+  }
+
   Future<void> _confirmReset(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -122,6 +147,25 @@ class ProfileScreen extends StatelessWidget {
                                 fontWeight: FontWeight.w800,
                               ),
                         ),
+                        const SizedBox(height: 2),
+                        if (appState.userEmail.isNotEmpty)
+                          Text(
+                            appState.userEmail,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: scheme.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          )
+                        else if (appState.isGuest)
+                          Text(
+                            'Guest session',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: scheme.secondary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
                         const SizedBox(height: 2),
                         Text(
                           '${progress.totalXp} XP · ${progress.streakDays}-day streak · Target ${progress.targetLevel}',
@@ -320,6 +364,17 @@ class ProfileScreen extends StatelessWidget {
             },
           ),
           const SizedBox(height: 22),
+          FilledButton.tonalIcon(
+            onPressed: () => _confirmSignOut(context),
+            icon: Icon(
+              appState.isGuest ? Icons.login_rounded : Icons.logout_rounded,
+            ),
+            label: Text(
+              appState.isGuest ? 'Sign In / Create Account' : 'Sign Out',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+          const SizedBox(height: 10),
           OutlinedButton.icon(
             onPressed: () => _confirmReset(context),
             icon: Icon(Icons.restart_alt_rounded, color: scheme.error),

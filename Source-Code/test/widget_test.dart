@@ -10,7 +10,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
-  testWidgets('CalloraLang renders bottom navigation and Home overview', (tester) async {
+  testWidgets('App launches on CalloraLang Login screen and switches to Sign Up', (tester) async {
     final appState = AppState();
     await appState.init();
 
@@ -18,21 +18,34 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('CalloraLang'), findsOneWidget);
+    expect(find.text('Welcome back, learner'), findsOneWidget);
+    expect(find.text('Sign In'), findsWidgets);
+    expect(find.text('Continue as Guest'), findsOneWidget);
+
+    await tester.tap(find.text('Create Account').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Start your English fluency journey'), findsOneWidget);
+    expect(find.text('Full name'), findsOneWidget);
+    expect(find.text('Confirm password'), findsOneWidget);
+  });
+
+  testWidgets('Guest entry opens main 5-tab navigation shell', (tester) async {
+    final appState = AppState();
+    await appState.init();
+
+    await tester.pumpWidget(CalloraLangApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continue as Guest'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Learn'), findsOneWidget);
     expect(find.text('Practice'), findsOneWidget);
     expect(find.text('Dictionary'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
     expect(find.text('Quick Practice'), findsOneWidget);
-    expect(find.text('Word of the Day'), findsOneWidget);
-  });
-
-  testWidgets('Navigating across tabs displays expected screens', (tester) async {
-    final appState = AppState();
-    await appState.init();
-
-    await tester.pumpWidget(CalloraLangApp(appState: appState));
-    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Learn'));
     await tester.pumpAndSettle();
@@ -49,6 +62,63 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Weekly Activity'), findsOneWidget);
+  });
+
+  test('AppState supports local sign-up, sign-out, sign-in, and password reset', () async {
+    final appState = AppState();
+    await appState.init();
+
+    final created = await appState.signUp(
+      name: 'Priya Sharma',
+      email: 'priya@example.com',
+      password: 'Password123',
+    );
+    expect(created.success, isTrue);
+    expect(appState.isAuthenticated, isTrue);
+    expect(appState.progress.learnerName, equals('Priya Sharma'));
+    expect(appState.userEmail, equals('priya@example.com'));
+
+    final dup = await appState.signUp(
+      name: 'Priya Again',
+      email: 'PRIYA@example.com',
+      password: 'Password123',
+    );
+    expect(dup.success, isFalse);
+
+    await appState.signOut();
+    expect(appState.isAuthenticated, isFalse);
+
+    final wrongPw = await appState.signIn(
+      email: 'priya@example.com',
+      password: 'WrongPassword',
+    );
+    expect(wrongPw.success, isFalse);
+
+    final ok = await appState.signIn(
+      email: 'priya@example.com',
+      password: 'Password123',
+    );
+    expect(ok.success, isTrue);
+    expect(appState.isAuthenticated, isTrue);
+
+    final reset = await appState.resetPassword(
+      email: 'priya@example.com',
+      newPassword: 'NewPassword456',
+    );
+    expect(reset.success, isTrue);
+
+    await appState.signOut();
+    final oldLogin = await appState.signIn(
+      email: 'priya@example.com',
+      password: 'Password123',
+    );
+    expect(oldLogin.success, isFalse);
+
+    final newLogin = await appState.signIn(
+      email: 'priya@example.com',
+      password: 'NewPassword456',
+    );
+    expect(newLogin.success, isTrue);
   });
 
   test('AppState awards XP, tracks streak, and completes lessons', () async {
