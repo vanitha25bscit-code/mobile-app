@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [275726d] - 2026-12-31 13:05:45 IST
+
+- **Progression**: `0c99860` --> `ec0f682` --> `275726d`
+- **Old Commit Hash**: `0c99860`
+- **New Commit Hash**: `275726d`
+- **Timestamp (IST)**: `2026-12-31 13:05:45 IST`
+- **Commit Message**: `feat(nav): wire centralized named routes and back navigation for all pages`
+
+### Progression Summary
+Created `AppRoutes` (`lib/routes/app_routes.dart`) with centralized named route constants and `generateRoute(...)` for all 16 sub-screens (Auth, Quiz, Flashcards, Sentence Builder, Phone Practice, Guided Call, AI Phone Role-Play, Daily Speaking, Speaking Session, AI Voice Chat, Pronunciation Coach, Daily Vocabulary, Progress Dashboard, Bookmarks, Edit Profile, and Lesson Detail), plus a graceful fallback route for unknown/missing-arg transitions.
+Wired `onGenerateRoute` into `CalloraLangApp` (`lib/app.dart`), migrated all Home navigation callbacks to `Navigator.pushNamed(...)`, and wrapped the 5-tab shell in `PopScope` so pressing Back on a non-Home tab returns cleanly to Home.
+Added named-route coverage tests in `test/widget_test.dart` and updated `README.md`; all 49 Dart files passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Four untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log`, `2026-12-31__11-00-00.log`, `2026-12-31__12-00-00.log`, and `2026-12-31__13-01-46.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [0c99860] - 2026-12-31 13:04:16 IST
 
 - **Progression**: `f38c67d` --> `24ffd60` --> `0c99860`
