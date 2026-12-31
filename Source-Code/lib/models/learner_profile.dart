@@ -20,14 +20,14 @@ class LearningHistoryEntry {
   final int? scorePercent;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'title': title,
-        'category': category,
-        'detail': detail,
-        'xpEarned': xpEarned,
-        'timestampIso': timestampIso,
-        if (scorePercent != null) 'scorePercent': scorePercent,
-      };
+    'id': id,
+    'title': title,
+    'category': category,
+    'detail': detail,
+    'xpEarned': xpEarned,
+    'timestampIso': timestampIso,
+    if (scorePercent != null) 'scorePercent': scorePercent,
+  };
 
   factory LearningHistoryEntry.fromJson(Map<String, dynamic> json) {
     return LearningHistoryEntry(
@@ -158,26 +158,6 @@ class LearnerProgress {
     int? bestQuizScore,
     String? lastLessonId,
   }) {
-    final rawPronScores = json['bestPronunciationScores'];
-    final parsedPronScores = <String, int>{};
-    if (rawPronScores is Map) {
-      rawPronScores.forEach((key, value) {
-        if (key is String && value is num) {
-          parsedPronScores[key] = value.toInt();
-        }
-      });
-    }
-
-    final rawHistory = json['learningHistory'];
-    final parsedHistory = <LearningHistoryEntry>[];
-    if (rawHistory is List) {
-      for (final item in rawHistory) {
-        if (item is Map<String, dynamic>) {
-          parsedHistory.add(LearningHistoryEntry.fromJson(item));
-        }
-      }
-    }
-
     return LearnerProgress(
       learnerName: learnerName ?? this.learnerName,
       bio: bio ?? this.bio,
@@ -214,7 +194,8 @@ class LearnerProgress {
           completedPronunciationIds ?? this.completedPronunciationIds,
       bestPronunciationScores:
           bestPronunciationScores ?? this.bestPronunciationScores,
-      completedVoiceSessions: completedVoiceSessions ?? this.completedVoiceSessions,
+      completedVoiceSessions:
+          completedVoiceSessions ?? this.completedVoiceSessions,
       learningHistory: learningHistory ?? this.learningHistory,
       quizzesCompleted: quizzesCompleted ?? this.quizzesCompleted,
       bestQuizScore: bestQuizScore ?? this.bestQuizScore,
@@ -223,43 +204,43 @@ class LearnerProgress {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'learnerName': learnerName,
-        'bio': bio,
-        'nativeLanguage': nativeLanguage,
-        'learningGoal': learningGoal,
-        'userEmail': userEmail,
-        'isAuthenticated': isAuthenticated,
-        'isGuest': isGuest,
-        'targetLevel': targetLevel,
-        'dailyXpGoal': dailyXpGoal,
-        'themeMode': themeMode.name,
-        'totalXp': totalXp,
-        'todayXp': todayXp,
-        'streakDays': streakDays,
-        'longestStreakDays': longestStreakDays,
-        'activeDaysCount': activeDaysCount,
-        'streakFreezeAvailable': streakFreezeAvailable,
-        'reminderEnabled': reminderEnabled,
-        'reminderHour': reminderHour,
-        'reminderMinute': reminderMinute,
-        'lastActiveDate': lastActiveDate,
-        'weeklyXp': weeklyXp,
-        'completedLessonIds': completedLessonIds.toList(),
-        'savedWordIds': savedWordIds.toList(),
-        'bookmarkedCallIds': bookmarkedCallIds.toList(),
-        'bookmarkedSpeakingIds': bookmarkedSpeakingIds.toList(),
-        'masteredWordIds': masteredWordIds.toList(),
-        'completedSentenceIds': completedSentenceIds.toList(),
-        'completedCallIds': completedCallIds.toList(),
-        'completedSpeakingIds': completedSpeakingIds.toList(),
-        'completedPronunciationIds': completedPronunciationIds.toList(),
-        'bestPronunciationScores': bestPronunciationScores,
-        'completedVoiceSessions': completedVoiceSessions,
-        'learningHistory': learningHistory.map((e) => e.toJson()).toList(),
-        'quizzesCompleted': quizzesCompleted,
-        'bestQuizScore': bestQuizScore,
-        'lastLessonId': lastLessonId,
-      };
+    'learnerName': learnerName,
+    'bio': bio,
+    'nativeLanguage': nativeLanguage,
+    'learningGoal': learningGoal,
+    'userEmail': userEmail,
+    'isAuthenticated': isAuthenticated,
+    'isGuest': isGuest,
+    'targetLevel': targetLevel,
+    'dailyXpGoal': dailyXpGoal,
+    'themeMode': themeMode.name,
+    'totalXp': totalXp,
+    'todayXp': todayXp,
+    'streakDays': streakDays,
+    'longestStreakDays': longestStreakDays,
+    'activeDaysCount': activeDaysCount,
+    'streakFreezeAvailable': streakFreezeAvailable,
+    'reminderEnabled': reminderEnabled,
+    'reminderHour': reminderHour,
+    'reminderMinute': reminderMinute,
+    'lastActiveDate': lastActiveDate,
+    'weeklyXp': weeklyXp,
+    'completedLessonIds': completedLessonIds.toList(),
+    'savedWordIds': savedWordIds.toList(),
+    'bookmarkedCallIds': bookmarkedCallIds.toList(),
+    'bookmarkedSpeakingIds': bookmarkedSpeakingIds.toList(),
+    'masteredWordIds': masteredWordIds.toList(),
+    'completedSentenceIds': completedSentenceIds.toList(),
+    'completedCallIds': completedCallIds.toList(),
+    'completedSpeakingIds': completedSpeakingIds.toList(),
+    'completedPronunciationIds': completedPronunciationIds.toList(),
+    'bestPronunciationScores': bestPronunciationScores,
+    'completedVoiceSessions': completedVoiceSessions,
+    'learningHistory': learningHistory.map((e) => e.toJson()).toList(),
+    'quizzesCompleted': quizzesCompleted,
+    'bestQuizScore': bestQuizScore,
+    'lastLessonId': lastLessonId,
+  };
 
   factory LearnerProgress.fromJson(Map<String, dynamic> json) {
     final modeName = json['themeMode'] as String? ?? 'system';
@@ -340,7 +321,8 @@ class LearnerProgress {
       completedSpeakingIds: readSet('completedSpeakingIds'),
       completedPronunciationIds: readSet('completedPronunciationIds'),
       bestPronunciationScores: parsedPronScores,
-      completedVoiceSessions: (json['completedVoiceSessions'] as num?)?.toInt() ?? 0,
+      completedVoiceSessions:
+          (json['completedVoiceSessions'] as num?)?.toInt() ?? 0,
       learningHistory: parsedHistory,
       quizzesCompleted: (json['quizzesCompleted'] as num?)?.toInt() ?? 0,
       bestQuizScore: (json['bestQuizScore'] as num?)?.toInt() ?? 0,
