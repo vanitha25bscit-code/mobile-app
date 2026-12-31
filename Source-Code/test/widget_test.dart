@@ -380,4 +380,35 @@ void main() {
       equals('Great job!'),
     );
   });
+
+  test('SpeechService.analyzePronunciation produces instant corrections & AppState records mastery', () async {
+    final drill = LearningContent.pronunciationDrills.first;
+    final imperfect = SpeechService.analyzePronunciation(
+      expected: drill.targetText,
+      recognized: 'I sink this tuesday is the best day',
+      focusHint: drill.focusSound,
+    );
+    expect(imperfect.evaluation.accuracyPercent, lessThan(100));
+    expect(imperfect.corrections, isNotEmpty);
+    expect(imperfect.corrections.any((c) => c.targetWord.toLowerCase() == 'think'), isTrue);
+
+    final perfect = SpeechService.analyzePronunciation(
+      expected: drill.targetText,
+      recognized: drill.targetText,
+      focusHint: drill.focusSound,
+    );
+    expect(perfect.evaluation.accuracyPercent, equals(100));
+    expect(perfect.corrections, isEmpty);
+    expect(perfect.verdict, equals('Excellent Clarity'));
+
+    final appState = AppState();
+    await appState.init();
+    final awarded = await appState.recordPronunciationAttempt(
+      drill: drill,
+      accuracyPercent: 85,
+    );
+    expect(awarded, isTrue);
+    expect(appState.progress.completedPronunciationIds.contains(drill.id), isTrue);
+    expect(appState.progress.bestPronunciationScores[drill.id], equals(85));
+  });
 }

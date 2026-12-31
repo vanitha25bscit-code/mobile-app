@@ -25,6 +25,7 @@ class HomeScreen extends StatelessWidget {
     required this.onOpenPhonePractice,
     required this.onOpenSpeakingPractice,
     required this.onOpenVoiceChat,
+    required this.onOpenPronunciation,
   });
 
   final AppState appState;
@@ -36,6 +37,7 @@ class HomeScreen extends StatelessWidget {
   final ValueChanged<String> onOpenPhonePractice;
   final ValueChanged<String> onOpenSpeakingPractice;
   final VoidCallback onOpenVoiceChat;
+  final VoidCallback onOpenPronunciation;
 
   String _greeting() {
     final hour = DateTime.now().hour;
@@ -345,6 +347,56 @@ class HomeScreen extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             '4 voice partners · Live STT + spoken replies · ${progress.completedVoiceSessions} sessions',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 22),
+          SectionHeader(
+            title: 'Pronunciation Practice',
+            actionLabel: 'Open coach',
+            onAction: onOpenPronunciation,
+          ),
+          const SizedBox(height: 8),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onOpenPronunciation,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    const IconBadge(
+                      icon: Icons.spatial_audio_off_rounded,
+                      gradient: AppTheme.oceanGradient,
+                      size: 48,
+                      iconSize: 24,
+                      radius: 14,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Instant Feedback & Fixes',
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${progress.completedPronunciationIds.length}/${LearningContent.pronunciationDrills.length} drills mastered · IPA + mouth tips',
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],

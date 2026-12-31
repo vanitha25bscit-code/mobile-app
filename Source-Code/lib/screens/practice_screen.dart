@@ -7,6 +7,7 @@ import '../widgets/gradient_card.dart';
 import '../widgets/icon_badge.dart';
 import 'flashcards_screen.dart';
 import 'phone_practice_screen.dart';
+import 'pronunciation_screen.dart';
 import 'quiz_screen.dart';
 import 'sentence_builder_screen.dart';
 import 'speaking_practice_screen.dart';
@@ -157,6 +158,21 @@ class PracticeScreen extends StatelessWidget {
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => VoiceChatScreen(appState: appState),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _PracticeTile(
+            icon: Icons.spatial_audio_off_rounded,
+            gradient: AppTheme.oceanGradient,
+            color: AppTheme.skyCyan,
+            title: 'Pronunciation Coach',
+            subtitle: 'Practice tricky English sounds with instant word-level feedback & corrections.',
+            metric: '${progress.completedPronunciationIds.length}/${LearningContent.pronunciationDrills.length} drills mastered',
+            actionLabel: 'Check pronunciation',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => PronunciationScreen(appState: appState),
               ),
             ),
           ),

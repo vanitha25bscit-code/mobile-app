@@ -21,6 +21,8 @@ class LearnerProgress {
     this.completedSentenceIds = const <String>{},
     this.completedCallIds = const <String>{},
     this.completedSpeakingIds = const <String>{},
+    this.completedPronunciationIds = const <String>{},
+    this.bestPronunciationScores = const <String, int>{},
     this.completedVoiceSessions = 0,
     this.quizzesCompleted = 0,
     this.bestQuizScore = 0,
@@ -45,6 +47,8 @@ class LearnerProgress {
   final Set<String> completedSentenceIds;
   final Set<String> completedCallIds;
   final Set<String> completedSpeakingIds;
+  final Set<String> completedPronunciationIds;
+  final Map<String, int> bestPronunciationScores;
   final int completedVoiceSessions;
   final int quizzesCompleted;
   final int bestQuizScore;
@@ -69,11 +73,23 @@ class LearnerProgress {
     Set<String>? completedSentenceIds,
     Set<String>? completedCallIds,
     Set<String>? completedSpeakingIds,
+    Set<String>? completedPronunciationIds,
+    Map<String, int>? bestPronunciationScores,
     int? completedVoiceSessions,
     int? quizzesCompleted,
     int? bestQuizScore,
     String? lastLessonId,
   }) {
+    final rawPronScores = json['bestPronunciationScores'];
+    final parsedPronScores = <String, int>{};
+    if (rawPronScores is Map) {
+      rawPronScores.forEach((key, value) {
+        if (key is String && value is num) {
+          parsedPronScores[key] = value.toInt();
+        }
+      });
+    }
+
     return LearnerProgress(
       learnerName: learnerName ?? this.learnerName,
       userEmail: userEmail ?? this.userEmail,
@@ -93,6 +109,10 @@ class LearnerProgress {
       completedSentenceIds: completedSentenceIds ?? this.completedSentenceIds,
       completedCallIds: completedCallIds ?? this.completedCallIds,
       completedSpeakingIds: completedSpeakingIds ?? this.completedSpeakingIds,
+      completedPronunciationIds:
+          completedPronunciationIds ?? this.completedPronunciationIds,
+      bestPronunciationScores:
+          bestPronunciationScores ?? this.bestPronunciationScores,
       completedVoiceSessions: completedVoiceSessions ?? this.completedVoiceSessions,
       quizzesCompleted: quizzesCompleted ?? this.quizzesCompleted,
       bestQuizScore: bestQuizScore ?? this.bestQuizScore,
@@ -119,6 +139,8 @@ class LearnerProgress {
         'completedSentenceIds': completedSentenceIds.toList(),
         'completedCallIds': completedCallIds.toList(),
         'completedSpeakingIds': completedSpeakingIds.toList(),
+        'completedPronunciationIds': completedPronunciationIds.toList(),
+        'bestPronunciationScores': bestPronunciationScores,
         'completedVoiceSessions': completedVoiceSessions,
         'quizzesCompleted': quizzesCompleted,
         'bestQuizScore': bestQuizScore,
@@ -150,6 +172,16 @@ class LearnerProgress {
       return <String>{};
     }
 
+    final rawPronScores = json['bestPronunciationScores'];
+    final parsedPronScores = <String, int>{};
+    if (rawPronScores is Map) {
+      rawPronScores.forEach((key, value) {
+        if (key is String && value is num) {
+          parsedPronScores[key] = value.toInt();
+        }
+      });
+    }
+
     return LearnerProgress(
       learnerName: (json['learnerName'] as String?)?.trim().isNotEmpty == true
           ? json['learnerName'] as String
@@ -171,6 +203,8 @@ class LearnerProgress {
       completedSentenceIds: readSet('completedSentenceIds'),
       completedCallIds: readSet('completedCallIds'),
       completedSpeakingIds: readSet('completedSpeakingIds'),
+      completedPronunciationIds: readSet('completedPronunciationIds'),
+      bestPronunciationScores: parsedPronScores,
       completedVoiceSessions: (json['completedVoiceSessions'] as num?)?.toInt() ?? 0,
       quizzesCompleted: (json['quizzesCompleted'] as num?)?.toInt() ?? 0,
       bestQuizScore: (json['bestQuizScore'] as num?)?.toInt() ?? 0,

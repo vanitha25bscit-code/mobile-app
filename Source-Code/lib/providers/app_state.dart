@@ -298,6 +298,36 @@ class AppState extends ChangeNotifier {
     await _persist();
   }
 
+  Future<bool> recordPronunciationAttempt({
+    required PronunciationDrill drill,
+    required int accuracyPercent,
+  }) async {
+    final prevBest = _progress.bestPronunciationScores[drill.id] ?? 0;
+    final nextScores = Map<String, int>.from(_progress.bestPronunciationScores);
+    if (accuracyPercent > prevBest) {
+      nextScores[drill.id] = accuracyPercent;
+    }
+
+    final passed = accuracyPercent >= 70;
+    final alreadyMastered = _progress.completedPronunciationIds.contains(drill.id);
+    final nextDone = Set<String>.from(_progress.completedPronunciationIds);
+    if (passed) {
+      nextDone.add(drill.id);
+    }
+
+    _progress = _progress.copyWith(
+      bestPronunciationScores: nextScores,
+      completedPronunciationIds: nextDone,
+    );
+
+    final earnedNew = passed && !alreadyMastered;
+    if (earnedNew) {
+      _awardXp(drill.xpReward);
+    }
+    await _persist();
+    return earnedNew;
+  }
+
   Future<void> resetProgress() async {
     final keptName = _progress.learnerName;
     final keptEmail = _progress.userEmail;
@@ -429,6 +459,13 @@ class AppState extends ChangeNotifier {
           description: 'Complete a real-time AI voice chat.',
           iconName: 'voice',
           unlocked: _progress.completedVoiceSessions >= 1,
+        ),
+        Achievement(
+          id: 'clear_speaker',
+          title: 'Clear Speaker',
+          description: 'Master 2 pronunciation drills (70%+).',
+          iconName: 'pronounce',
+          unlocked: _progress.completedPronunciationIds.length >= 2,
         ),
       ];
 }

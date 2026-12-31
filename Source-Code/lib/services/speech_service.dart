@@ -39,6 +39,30 @@ class OptionMatchResult {
   final int similarityPercent;
 }
 
+class PronunciationCorrection {
+  const PronunciationCorrection({
+    required this.targetWord,
+    required this.heardWord,
+    required this.tip,
+  });
+
+  final String targetWord;
+  final String? heardWord;
+  final String tip;
+}
+
+class PronunciationAnalysis {
+  const PronunciationAnalysis({
+    required this.evaluation,
+    required this.verdict,
+    required this.corrections,
+  });
+
+  final SpeechEvaluation evaluation;
+  final String verdict;
+  final List<PronunciationCorrection> corrections;
+}
+
 /// AI-assisted English Speech-to-Text service & pronunciation accuracy scorer.
 ///
 /// Handles microphone permissions, English locale selection, partial/final
@@ -535,6 +559,95 @@ class SpeechService {
       optionIndex: bestIdx,
       similarityPercent: bestScore.clamp(0, 100),
     );
+  }
+
+  /// Generates instant word-level pronunciation feedback & specific corrections.
+  static PronunciationAnalysis analyzePronunciation({
+    required String expected,
+    required String recognized,
+    String? focusHint,
+  }) {
+    final evaluation = evaluateSpeech(
+      expected: expected,
+      recognized: recognized,
+    );
+    final spokenTokens = tokenizeNormalized(recognized);
+
+    String verdict;
+    if (evaluation.accuracyPercent >= 90) {
+      verdict = 'Excellent Clarity';
+    } else if (evaluation.accuracyPercent >= 70) {
+      verdict = 'Good — Passed!';
+    } else if (evaluation.accuracyPercent >= 45) {
+      verdict = 'Almost There';
+    } else {
+      verdict = 'Needs Practice';
+    }
+
+    final corrections = <PronunciationCorrection>[];
+    final seenTargets = <String>{};
+
+    for (final wm in evaluation.wordMatches) {
+      if (wm.matched) continue;
+      final cleanTarget = wm.word.replaceAll(RegExp(r'[^a-zA-Z]'), '');
+      if (cleanTarget.isEmpty) continue;
+      final lower = cleanTarget.toLowerCase();
+      if (seenTargets.contains(lower)) continue;
+      seenTargets.add(lower);
+
+      // Find closest spoken word (if any) to highlight what was heard instead.
+      String? closestHeard;
+      var bestSim = 0.0;
+      for (final st in spokenTokens) {
+        final sim = _stringSimilarity(lower, st);
+        if (sim > bestSim && sim >= 0.4) {
+          bestSim = sim;
+          closestHeard = st;
+        }
+      }
+
+      corrections.add(
+        PronunciationCorrection(
+          targetWord: cleanTarget,
+          heardWord: closestHeard,
+          tip: _wordCorrectionTip(lower, focusHint),
+        ),
+      );
+    }
+
+    return PronunciationAnalysis(
+      evaluation: evaluation,
+      verdict: verdict,
+      corrections: corrections,
+    );
+  }
+
+  static String _wordCorrectionTip(String word, String? focusHint) {
+    if (word.contains('th')) {
+      return 'Place your tongue lightly between your teeth for "th" in "$word".';
+    }
+    if (word.startsWith('v') || word.contains('v')) {
+      return 'Gently touch top teeth to bottom lip for the /v/ in "$word".';
+    }
+    if (word.startsWith('w')) {
+      return 'Round both lips forward (no teeth) for the /w/ in "$word".';
+    }
+    if (word.endsWith('ed')) {
+      return 'Keep the "-ed" ending crisp and avoid adding an extra syllable unless it ends in t/d.';
+    }
+    if (word == 'wednesday') {
+      return 'Pronounce as 2 syllables: "WENZ-day" (silent d).';
+    }
+    if (word == 'calm') {
+      return 'Keep the "l" silent: say "kahm".';
+    }
+    if (word == 'scheduled') {
+      return 'Start with "SKED-" (or "SHED-") and end with a crisp /d/.';
+    }
+    if (focusHint != null && focusHint.trim().isNotEmpty) {
+      return 'Articulate "$word" slowly and clearly. Focus: $focusHint.';
+    }
+    return 'Break "$word" into syllables and pronounce each sound clearly.';
   }
 
   static bool _wordsClose(String a, String b) {

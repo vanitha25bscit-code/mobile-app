@@ -8,6 +8,7 @@ import 'screens/learn_screen.dart';
 import 'screens/phone_practice_screen.dart';
 import 'screens/practice_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/pronunciation_screen.dart';
 import 'screens/quiz_screen.dart';
 import 'screens/sentence_builder_screen.dart';
 import 'screens/speaking_practice_screen.dart';
@@ -118,6 +119,13 @@ class _CalloraLangAppState extends State<CalloraLangApp> {
                               MaterialPageRoute<void>(
                                 builder: (_) =>
                                     VoiceChatScreen(appState: _appState),
+                              ),
+                            ),
+                            onOpenPronunciation: () =>
+                                Navigator.of(navContext).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    PronunciationScreen(appState: _appState),
                               ),
                             ),
                           ),

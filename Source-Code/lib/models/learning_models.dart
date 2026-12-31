@@ -290,3 +290,29 @@ class SpeakingTopic {
   final String sampleResponse;
   final List<String> selfCheckPoints;
 }
+
+class PronunciationDrill {
+  const PronunciationDrill({
+    required this.id,
+    required this.title,
+    required this.targetText,
+    required this.phonetic,
+    required this.difficulty,
+    required this.focusSound,
+    required this.syllableBreakdown,
+    required this.mouthTip,
+    required this.commonMistake,
+    required this.xpReward,
+  });
+
+  final String id;
+  final String title;
+  final String targetText;
+  final String phonetic;
+  final String difficulty;
+  final String focusSound;
+  final String syllableBreakdown;
+  final String mouthTip;
+  final String commonMistake;
+  final int xpReward;
+}

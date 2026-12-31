@@ -22,6 +22,7 @@
 - **Structured CEFR Learning Path (A1–C1):** 8 curated lessons covering introductions, café ordering, travel directions, storytelling, workplace meetings, debates, phrasal verbs, and executive fluency — each with objectives, grammar tips, IPA vocabulary, dialogues, and comprehension checks.
 - **Interactive Practice Lab:**
   - **Telephone Conversations:** 9 interactive real-world phone call simulations across **Personal**, **Educational**, and **Professional** contexts (and **Beginner**, **Intermediate**, and **Advanced** levels) with live call transcripts, useful phrase chips, instant tone feedback, and XP rewards.
+  - **Pronunciation Coach:** 6 targeted pronunciation drills (`/θ/ & /ð/`, `/v/ vs /w/`, silent letters, `-ed` endings, word stress, connected speech) with IPA, syllable breakdowns, mouth/tongue tips, model audio playback, and instant word-by-word corrections.
   - **Daily Speaking Practice:** 6 guided speaking sessions across **Beginner**, **Intermediate**, and **Advanced** levels with IPA key phrases, live speaking timer, scratchpad notes, sample responses, and self-checklists.
   - **Quiz:** 15 multiple-choice questions across Vocabulary, Grammar, and Idioms with instant feedback, explanations, and XP bonuses.
   - **Smart Flashcards:** Tappable flip cards with pronunciation, definitions, examples, synonyms, and mastery tracking.

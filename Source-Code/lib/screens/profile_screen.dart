@@ -36,6 +36,8 @@ class ProfileScreen extends StatelessWidget {
         return Icons.record_voice_over_rounded;
       case 'voice':
         return Icons.graphic_eq_rounded;
+      case 'pronounce':
+        return Icons.spatial_audio_off_rounded;
       default:
         return Icons.workspace_premium_rounded;
     }
