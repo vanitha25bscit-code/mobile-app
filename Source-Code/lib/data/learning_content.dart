@@ -1830,4 +1830,18 @@ abstract final class LearningContent {
     final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
     return vocabulary[dayOfYear % vocabulary.length];
   }
+
+  /// Returns a rotating 5-word Daily English Vocabulary set for today.
+  static List<VocabWord> dailyVocabularySet({int count = 5}) {
+    final total = vocabulary.length;
+    if (total == 0) return const <VocabWord>[];
+    final now = DateTime.now();
+    final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
+    final start = dayOfYear % total;
+    final size = count.clamp(1, total);
+    return List<VocabWord>.generate(
+      size,
+      (i) => vocabulary[(start + i) % total],
+    );
+  }
 }

@@ -27,6 +27,7 @@
   - **Quiz:** 15 multiple-choice questions across Vocabulary, Grammar, and Idioms with instant feedback, explanations, and XP bonuses.
   - **Smart Flashcards:** Tappable flip cards with pronunciation, definitions, examples, synonyms, and mastery tracking.
   - **Sentence Builder:** 10 word-order challenges with hints, instant checking, and grammar notes.
+- **Daily English Vocabulary:** Dedicated `Daily Vocabulary` section with a rotating 5-word daily set, clear meanings, IPA phonetics, example sentences, synonyms, "Play All" & per-word AI voice playback (`Play / Pause / Stop`), and bookmark/mastery tracking.
 - **Searchable Dictionary:** 24 high-value words and idioms filterable by category (`Daily`, `Business`, `Academic`, `Idioms`, `Saved`) with full detail bottom sheets and bookmarking.
 - **Profile & Analytics:** Editable learner name, 7-day XP activity chart, Light / Dark / Auto theme switcher, target CEFR level, daily XP goal slider, 8 unlockable achievement badges, and safe progress reset.
 

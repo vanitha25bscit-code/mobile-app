@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'providers/app_state.dart';
 import 'screens/auth_screen.dart';
+import 'screens/daily_vocab_screen.dart';
 import 'screens/flashcards_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/learn_screen.dart';
@@ -126,6 +127,13 @@ class _CalloraLangAppState extends State<CalloraLangApp> {
                               MaterialPageRoute<void>(
                                 builder: (_) =>
                                     PronunciationScreen(appState: _appState),
+                              ),
+                            ),
+                            onOpenDailyVocab: () =>
+                                Navigator.of(navContext).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    DailyVocabScreen(appState: _appState),
                               ),
                             ),
                           ),

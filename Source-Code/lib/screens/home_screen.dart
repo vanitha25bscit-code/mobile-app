@@ -26,6 +26,7 @@ class HomeScreen extends StatelessWidget {
     required this.onOpenSpeakingPractice,
     required this.onOpenVoiceChat,
     required this.onOpenPronunciation,
+    required this.onOpenDailyVocab,
   });
 
   final AppState appState;
@@ -38,6 +39,7 @@ class HomeScreen extends StatelessWidget {
   final ValueChanged<String> onOpenSpeakingPractice;
   final VoidCallback onOpenVoiceChat;
   final VoidCallback onOpenPronunciation;
+  final VoidCallback onOpenDailyVocab;
 
   String _greeting() {
     final hour = DateTime.now().hour;
@@ -599,6 +601,56 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 22),
+          SectionHeader(
+            title: 'Daily English Vocabulary',
+            actionLabel: "Today's 5",
+            onAction: onOpenDailyVocab,
+          ),
+          const SizedBox(height: 8),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onOpenDailyVocab,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    const IconBadge(
+                      icon: Icons.auto_awesome_rounded,
+                      gradient: AppTheme.sunsetGradient,
+                      size: 48,
+                      iconSize: 24,
+                      radius: 14,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '5 Curated Words & Meanings',
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'With voice playback & examples · ${progress.masteredWordIds.length}/$vocabTotal mastered',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

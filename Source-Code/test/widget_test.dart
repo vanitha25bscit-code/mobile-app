@@ -6,6 +6,7 @@ import 'package:calloralang/app.dart';
 import 'package:calloralang/data/learning_content.dart';
 import 'package:calloralang/models/learning_models.dart';
 import 'package:calloralang/providers/app_state.dart';
+import 'package:calloralang/screens/daily_vocab_screen.dart';
 import 'package:calloralang/services/ai_voice_coach.dart';
 import 'package:calloralang/services/speech_service.dart';
 import 'package:calloralang/services/tts_service.dart';
@@ -410,5 +411,27 @@ void main() {
     expect(awarded, isTrue);
     expect(appState.progress.completedPronunciationIds.contains(drill.id), isTrue);
     expect(appState.progress.bestPronunciationScores[drill.id], equals(85));
+  });
+
+  testWidgets('DailyVocabScreen displays daily vocabulary set, meanings, and voice playback', (tester) async {
+    final daily = LearningContent.dailyVocabularySet(count: 5);
+    expect(daily.length, equals(5));
+    expect(daily.map((w) => w.id).toSet().length, equals(5));
+
+    final appState = AppState();
+    await appState.init();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DailyVocabScreen(appState: appState),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Daily Vocabulary'), findsOneWidget);
+    expect(find.text("Today's English Words"), findsOneWidget);
+    expect(find.text('Play all (5 words & meanings)'), findsOneWidget);
+    expect(find.text(daily.first.word), findsOneWidget);
+    expect(find.text(daily.first.definition), findsOneWidget);
   });
 }

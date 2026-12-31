@@ -5,6 +5,7 @@ import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_card.dart';
 import '../widgets/icon_badge.dart';
+import 'daily_vocab_screen.dart';
 import 'flashcards_screen.dart';
 import 'phone_practice_screen.dart';
 import 'pronunciation_screen.dart';
@@ -173,6 +174,21 @@ class PracticeScreen extends StatelessWidget {
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => PronunciationScreen(appState: appState),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _PracticeTile(
+            icon: Icons.auto_awesome_rounded,
+            gradient: AppTheme.sunsetGradient,
+            color: AppTheme.accentCoral,
+            title: 'Daily English Vocabulary',
+            subtitle: 'Learn 5 curated daily words with meanings, examples, and AI voice playback.',
+            metric: '${progress.masteredWordIds.length}/${LearningContent.vocabulary.length} mastered',
+            actionLabel: 'Open daily words',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => DailyVocabScreen(appState: appState),
               ),
             ),
           ),

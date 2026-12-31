@@ -7,6 +7,7 @@ import '../services/tts_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_card.dart';
 import '../widgets/tts_control_bar.dart';
+import 'daily_vocab_screen.dart';
 
 class VocabularyScreen extends StatefulWidget {
   const VocabularyScreen({super.key, required this.appState});
@@ -183,6 +184,17 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
           'Dictionary',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
+        actions: [
+          TextButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => DailyVocabScreen(appState: widget.appState),
+              ),
+            ),
+            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+            label: const Text("Today's 5"),
+          ),
+        ],
       ),
       body: Column(
         children: [
