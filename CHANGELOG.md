@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [24450dc] - 2026-12-31 11:50:53 IST
+
+- **Progression**: `8afa403` --> `4bb1c08` --> `24450dc`
+- **Old Commit Hash**: `8afa403`
+- **New Commit Hash**: `24450dc`
+- **Timestamp (IST)**: `2026-12-31 11:50:53 IST`
+- **Commit Message**: `feat(practice): add telephone conversation practice across 3 difficulty levels`
+
+### Progression Summary
+Added `CallDifficulty`, `CallExchange`, and `PhoneScenario` models with 6 curated telephone conversation drills across **Beginner** (clinic booking, takeout order), **Intermediate** (client rescheduling, hotel check-in), and **Advanced** (service escalation, executive phone screen).
+Built `PhonePracticeScreen` (with Beginner/Intermediate/Advanced filters) and interactive `PhoneCallScreen` (live call header, useful phrases toggle, call transcript, spoken response cards, tone feedback, and XP summary).
+Persisted `completedCallIds` in `LearnerProgress` / `AppState`, unlocked a new `Phone Pro` achievement badge, and integrated quick-launch pills on `HomeScreen` and a drill card in `PracticeScreen`.
+Updated `test/widget_test.dart` and `README.md`; all 29 Dart files and 63 content IDs passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Two untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log` and `2026-12-31__11-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [8afa403] - 2026-12-31 11:45:00 IST
 
 - **Progression**: `f687807` --> `680bcc0` --> `8afa403`
