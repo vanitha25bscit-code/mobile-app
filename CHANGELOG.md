@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8afa403] - 2026-12-31 11:45:00 IST
+
+- **Progression**: `f687807` --> `680bcc0` --> `8afa403`
+- **Old Commit Hash**: `f687807`
+- **New Commit Hash**: `8afa403`
+- **Timestamp (IST)**: `2026-12-31 11:45:00 IST`
+- **Commit Message**: `style(theme): apply modern palette, gradients, icon badges, and typography`
+
+### Progression Summary
+Upgraded `AppTheme` with an Electric Indigo, Sunset Coral, Mint Emerald, Iris Violet, and Sky Cyan palette, 6 reusable signature gradients, a refined Material 3 typography scale, rounded-22 cards, floating snackbars, and rounded-24 dialogs for light and dark modes.
+Added reusable `GradientCard` (with decorative glass orbs) and `IconBadge` (solid tint or gradient fill) widgets.
+Unified hero headers, icon badges, metric pills, and cards across `HomeScreen`, `LearnScreen`, `LessonDetailScreen`, `PracticeScreen`, `QuizScreen`, `VocabularyScreen`, `ProfileScreen`, `AuthScreen`, `CategoryCard`, and `StatPill`.
+Updated `README.md`; all 27 Dart files passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Two untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log` and `2026-12-31__11-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [f687807] - 2026-12-31 11:39:20 IST
 
 - **Progression**: `69ba875` --> `b968228` --> `f687807`
