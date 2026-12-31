@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [05230fd] - 2026-12-31 12:05:47 IST
+
+- **Progression**: `8f89bcc` --> `b998ead` --> `05230fd`
+- **Old Commit Hash**: `8f89bcc`
+- **New Commit Hash**: `05230fd`
+- **Timestamp (IST)**: `2026-12-31 12:05:47 IST`
+- **Commit Message**: `feat(practice): add personal, educational, and professional telephone scenarios`
+
+### Progression Summary
+Added `CallCategory` (`Personal`, `Educational`, `Professional`) to `PhoneScenario` and categorized all telephone call simulations.
+Added 3 new **Educational** telephone scenarios (`Campus Library & Study Room Help`, `Course Registration & Advisor Call`, `Scholarship & Research Interview`) alongside the **Personal** and **Professional** calls (9 total scenarios across Beginner, Intermediate, and Advanced).
+Updated `PhonePracticeScreen` with context filter chips (`All Contexts`, `Personal`, `Educational`, `Professional`) and category badges, plus direct context quick-launch chips on `HomeScreen`.
+Updated `test/widget_test.dart` and `README.md`; all 31 Dart files and 72 content IDs passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Three untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log`, `2026-12-31__11-00-00.log`, and `2026-12-31__12-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [8f89bcc] - 2026-12-31 11:56:53 IST
 
 - **Progression**: `24450dc` --> `87089fe` --> `8f89bcc`
