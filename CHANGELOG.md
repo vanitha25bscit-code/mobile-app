@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0c99860] - 2026-12-31 13:04:16 IST
+
+- **Progression**: `f38c67d` --> `24ffd60` --> `0c99860`
+- **Old Commit Hash**: `f38c67d`
+- **New Commit Hash**: `0c99860`
+- **Timestamp (IST)**: `2026-12-31 13:04:16 IST`
+- **Commit Message**: `feat(profile): add editable user profile with account settings`
+
+### Progression Summary
+Added `bio`, `nativeLanguage`, and `learningGoal` persistence to `LearnerProgress` (`lib/models/learner_profile.dart`), `updateAccountName` to `AuthService`, and `updateProfileDetails` + `changePassword` to `AppState`.
+Built `EditProfileScreen` (`lib/screens/edit_profile_screen.dart`) with live initials avatar preview, full name, short bio, native language dropdown, primary learning goal & CEFR level chips, daily XP goal slider, reminder toggle/time picker, email display, and **Change Password** dialog.
+Wired `EditProfileScreen` into `ProfileScreen` from both the edit button and **Edit Profile & Account Settings** action.
+Added widget/unit tests in `test/widget_test.dart` and updated `README.md`; all 48 Dart files passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Four untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log`, `2026-12-31__11-00-00.log`, `2026-12-31__12-00-00.log`, and `2026-12-31__13-01-46.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [f38c67d] - 2026-12-31 13:01:56 IST
 
 - **Progression**: `985e3e5` --> `d99a00d` --> `f38c67d`
