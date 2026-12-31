@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3d2de28] - 2026-12-31 12:15:24 IST
+
+- **Progression**: `10c0e81` --> `122f135` --> `3d2de28`
+- **Old Commit Hash**: `10c0e81`
+- **New Commit Hash**: `3d2de28`
+- **Timestamp (IST)**: `2026-12-31 12:15:24 IST`
+- **Commit Message**: `feat(voice): add real-time AI voice conversations with spoken responses`
+
+### Progression Summary
+Added `flutter_tts: ^4.2.0` to `pubspec.yaml` and created `TtsService` (`lib/services/tts_service.dart`) for natural `en-US` spoken AI responses with adjustable speech rate (`0.8x` / `1.0x` / `1.2x`).
+Built `AiVoiceCoach` (`lib/services/ai_voice_coach.dart`) with 4 AI conversation partners (`Aria`, `Marcus`, `Elena`, `Dr. Reed`), intent/topic detection, common ESL grammar coaching tips, and vocabulary upgrades.
+Created `VoiceChatScreen` (`lib/screens/voice_chat_screen.dart`) combining live Speech-to-Text, auto-spoken Text-to-Speech replies, replay buttons, sound meter, and typed fallback, integrated into `HomeScreen`, `PracticeScreen`, `AppState`, and `ProfileScreen` (`AI Conversationalist` badge).
+Updated `test/widget_test.dart` and `README.md`; all 35 Dart files passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Three untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log`, `2026-12-31__11-00-00.log`, and `2026-12-31__12-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [10c0e81] - 2026-12-31 12:12:09 IST
 
 - **Progression**: `05230fd` --> `95f282e` --> `10c0e81`
