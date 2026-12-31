@@ -10,6 +10,7 @@ import 'phone_practice_screen.dart';
 import 'quiz_screen.dart';
 import 'sentence_builder_screen.dart';
 import 'speaking_practice_screen.dart';
+import 'voice_chat_screen.dart';
 
 class PracticeScreen extends StatelessWidget {
   const PracticeScreen({super.key, required this.appState});
@@ -141,6 +142,21 @@ class PracticeScreen extends StatelessWidget {
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => SpeakingPracticeScreen(appState: appState),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _PracticeTile(
+            icon: Icons.graphic_eq_rounded,
+            gradient: AppTheme.heroGradient,
+            color: AppTheme.primarySeed,
+            title: 'Real-Time AI Voice Chat',
+            subtitle: 'Speak freely in English and hear intelligent spoken replies with live grammar tips.',
+            metric: '${progress.completedVoiceSessions} voice sessions · 4 AI partners',
+            actionLabel: 'Start voice chat',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => VoiceChatScreen(appState: appState),
               ),
             ),
           ),

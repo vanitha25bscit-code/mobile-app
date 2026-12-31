@@ -289,6 +289,15 @@ class AppState extends ChangeNotifier {
     return !alreadyDone;
   }
 
+  Future<void> recordVoiceSession({required int userTurns}) async {
+    final xp = (userTurns * 10).clamp(15, 50);
+    _progress = _progress.copyWith(
+      completedVoiceSessions: _progress.completedVoiceSessions + 1,
+    );
+    _awardXp(xp);
+    await _persist();
+  }
+
   Future<void> resetProgress() async {
     final keptName = _progress.learnerName;
     final keptEmail = _progress.userEmail;
@@ -413,6 +422,13 @@ class AppState extends ChangeNotifier {
           description: 'Complete 2 daily speaking sessions.',
           iconName: 'mic',
           unlocked: _progress.completedSpeakingIds.length >= 2,
+        ),
+        Achievement(
+          id: 'voice_chat',
+          title: 'AI Conversationalist',
+          description: 'Complete a real-time AI voice chat.',
+          iconName: 'voice',
+          unlocked: _progress.completedVoiceSessions >= 1,
         ),
       ];
 }

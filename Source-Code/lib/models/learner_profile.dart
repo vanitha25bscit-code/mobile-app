@@ -21,6 +21,7 @@ class LearnerProgress {
     this.completedSentenceIds = const <String>{},
     this.completedCallIds = const <String>{},
     this.completedSpeakingIds = const <String>{},
+    this.completedVoiceSessions = 0,
     this.quizzesCompleted = 0,
     this.bestQuizScore = 0,
     this.lastLessonId = '',
@@ -44,6 +45,7 @@ class LearnerProgress {
   final Set<String> completedSentenceIds;
   final Set<String> completedCallIds;
   final Set<String> completedSpeakingIds;
+  final int completedVoiceSessions;
   final int quizzesCompleted;
   final int bestQuizScore;
   final String lastLessonId;
@@ -67,6 +69,7 @@ class LearnerProgress {
     Set<String>? completedSentenceIds,
     Set<String>? completedCallIds,
     Set<String>? completedSpeakingIds,
+    int? completedVoiceSessions,
     int? quizzesCompleted,
     int? bestQuizScore,
     String? lastLessonId,
@@ -90,6 +93,7 @@ class LearnerProgress {
       completedSentenceIds: completedSentenceIds ?? this.completedSentenceIds,
       completedCallIds: completedCallIds ?? this.completedCallIds,
       completedSpeakingIds: completedSpeakingIds ?? this.completedSpeakingIds,
+      completedVoiceSessions: completedVoiceSessions ?? this.completedVoiceSessions,
       quizzesCompleted: quizzesCompleted ?? this.quizzesCompleted,
       bestQuizScore: bestQuizScore ?? this.bestQuizScore,
       lastLessonId: lastLessonId ?? this.lastLessonId,
@@ -115,6 +119,7 @@ class LearnerProgress {
         'completedSentenceIds': completedSentenceIds.toList(),
         'completedCallIds': completedCallIds.toList(),
         'completedSpeakingIds': completedSpeakingIds.toList(),
+        'completedVoiceSessions': completedVoiceSessions,
         'quizzesCompleted': quizzesCompleted,
         'bestQuizScore': bestQuizScore,
         'lastLessonId': lastLessonId,
@@ -166,6 +171,7 @@ class LearnerProgress {
       completedSentenceIds: readSet('completedSentenceIds'),
       completedCallIds: readSet('completedCallIds'),
       completedSpeakingIds: readSet('completedSpeakingIds'),
+      completedVoiceSessions: (json['completedVoiceSessions'] as num?)?.toInt() ?? 0,
       quizzesCompleted: (json['quizzesCompleted'] as num?)?.toInt() ?? 0,
       bestQuizScore: (json['bestQuizScore'] as num?)?.toInt() ?? 0,
       lastLessonId: json['lastLessonId'] as String? ?? '',

@@ -24,6 +24,7 @@ class HomeScreen extends StatelessWidget {
     required this.onOpenSentenceBuilder,
     required this.onOpenPhonePractice,
     required this.onOpenSpeakingPractice,
+    required this.onOpenVoiceChat,
   });
 
   final AppState appState;
@@ -34,6 +35,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenSentenceBuilder;
   final ValueChanged<String> onOpenPhonePractice;
   final ValueChanged<String> onOpenSpeakingPractice;
+  final VoidCallback onOpenVoiceChat;
 
   String _greeting() {
     final hour = DateTime.now().hour;
@@ -306,6 +308,56 @@ class HomeScreen extends StatelessWidget {
                 onTap: item.onTap,
               );
             },
+          ),
+          const SizedBox(height: 22),
+          SectionHeader(
+            title: 'Real-Time AI Voice Chat',
+            actionLabel: 'Start call',
+            onAction: onOpenVoiceChat,
+          ),
+          const SizedBox(height: 8),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onOpenVoiceChat,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    const IconBadge(
+                      icon: Icons.graphic_eq_rounded,
+                      gradient: AppTheme.heroGradient,
+                      size: 48,
+                      iconSize: 24,
+                      radius: 14,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Speak naturally with AI Coach',
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '4 voice partners · Live STT + spoken replies · ${progress.completedVoiceSessions} sessions',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
           const SizedBox(height: 22),
           SectionHeader(

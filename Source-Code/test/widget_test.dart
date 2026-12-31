@@ -5,6 +5,7 @@ import 'package:calloralang/app.dart';
 import 'package:calloralang/data/learning_content.dart';
 import 'package:calloralang/models/learning_models.dart';
 import 'package:calloralang/providers/app_state.dart';
+import 'package:calloralang/services/ai_voice_coach.dart';
 import 'package:calloralang/services/speech_service.dart';
 
 void main() {
@@ -276,5 +277,30 @@ void main() {
     );
     expect(match.optionIndex, equals(1));
     expect(match.similarityPercent, greaterThanOrEqualTo(75));
+  });
+
+  test('AiVoiceCoach generates contextual replies, grammar tips, and vocab boosts', () {
+    final persona = VoicePersona.all.first;
+    final reply = AiVoiceCoach.generateReply(
+      userText: 'I am agree that my software project is very good',
+      persona: persona,
+      turnCount: 0,
+    );
+    expect(reply.spokenReply.trim(), isNotEmpty);
+    expect(reply.grammarTip, contains('"I agree"'));
+    expect(reply.vocabularyBoost, contains('outstanding'));
+  });
+
+  test('AppState records AI voice sessions and unlocks AI Conversationalist badge', () async {
+    final appState = AppState();
+    await appState.init();
+
+    await appState.recordVoiceSession(userTurns: 3);
+    expect(appState.progress.completedVoiceSessions, equals(1));
+    expect(appState.progress.totalXp, equals(30));
+
+    final badge =
+        appState.achievements.firstWhere((a) => a.id == 'voice_chat');
+    expect(badge.unlocked, isTrue);
   });
 }

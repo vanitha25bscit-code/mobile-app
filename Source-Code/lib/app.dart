@@ -12,6 +12,7 @@ import 'screens/quiz_screen.dart';
 import 'screens/sentence_builder_screen.dart';
 import 'screens/speaking_practice_screen.dart';
 import 'screens/vocabulary_screen.dart';
+import 'screens/voice_chat_screen.dart';
 import 'theme/app_theme.dart';
 
 class CalloraLangApp extends StatefulWidget {
@@ -111,6 +112,12 @@ class _CalloraLangAppState extends State<CalloraLangApp> {
                                   appState: _appState,
                                   initialDifficulty: difficulty,
                                 ),
+                              ),
+                            ),
+                            onOpenVoiceChat: () => Navigator.of(navContext).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    VoiceChatScreen(appState: _appState),
                               ),
                             ),
                           ),
