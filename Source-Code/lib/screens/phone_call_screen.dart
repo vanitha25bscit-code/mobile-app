@@ -312,6 +312,24 @@ class _PhoneCallScreenState extends State<PhoneCallScreen> {
       appBar: AppBar(
         title: Text('${scenario.difficulty} Call'),
         actions: [
+          ListenableBuilder(
+            listenable: widget.appState,
+            builder: (context, _) {
+              final isSaved = widget.appState.progress.bookmarkedCallIds
+                  .contains(scenario.id);
+              return IconButton(
+                tooltip: isSaved ? 'Remove bookmark' : 'Bookmark call',
+                onPressed: () =>
+                    widget.appState.toggleBookmarkedCall(scenario.id),
+                icon: Icon(
+                  isSaved
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_outline_rounded,
+                  color: isSaved ? scheme.secondary : null,
+                ),
+              );
+            },
+          ),
           TextButton.icon(
             onPressed: () => setState(() => _showPhrases = !_showPhrases),
             icon: const Icon(Icons.lightbulb_outline_rounded, size: 18),

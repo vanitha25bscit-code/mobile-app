@@ -256,6 +256,28 @@ class AppState extends ChangeNotifier {
     await _persist();
   }
 
+  Future<void> toggleBookmarkedCall(String callId) async {
+    final nextSet = Set<String>.from(_progress.bookmarkedCallIds);
+    if (nextSet.contains(callId)) {
+      nextSet.remove(callId);
+    } else {
+      nextSet.add(callId);
+    }
+    _progress = _progress.copyWith(bookmarkedCallIds: nextSet);
+    await _persist();
+  }
+
+  Future<void> toggleBookmarkedSpeaking(String topicId) async {
+    final nextSet = Set<String>.from(_progress.bookmarkedSpeakingIds);
+    if (nextSet.contains(topicId)) {
+      nextSet.remove(topicId);
+    } else {
+      nextSet.add(topicId);
+    }
+    _progress = _progress.copyWith(bookmarkedSpeakingIds: nextSet);
+    await _persist();
+  }
+
   Future<void> setWordMastered(String wordId, bool mastered) async {
     final wasMastered = _progress.masteredWordIds.contains(wordId);
     final nextSet = Set<String>.from(_progress.masteredWordIds);
@@ -446,6 +468,11 @@ class AppState extends ChangeNotifier {
     if (total == 0) return 0;
     return (_progress.completedLessonIds.length / total).clamp(0.0, 1.0);
   }
+
+  int get totalBookmarksCount =>
+      _progress.savedWordIds.length +
+      _progress.bookmarkedCallIds.length +
+      _progress.bookmarkedSpeakingIds.length;
 
   int get averagePronunciationScore {
     final scores = _progress.bestPronunciationScores.values;

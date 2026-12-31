@@ -7,6 +7,7 @@ import 'package:calloralang/data/learning_content.dart';
 import 'package:calloralang/models/learning_models.dart';
 import 'package:calloralang/providers/app_state.dart';
 import 'package:calloralang/screens/ai_phone_roleplay_screen.dart';
+import 'package:calloralang/screens/bookmarks_screen.dart';
 import 'package:calloralang/screens/daily_vocab_screen.dart';
 import 'package:calloralang/screens/progress_dashboard_screen.dart';
 import 'package:calloralang/screens/quiz_screen.dart';
@@ -590,5 +591,35 @@ void main() {
     expect(find.text('7-Day XP Performance'), findsOneWidget);
     expect(find.text('Learning History (2)'), findsOneWidget);
     expect(find.text('Fluency Quiz (4/5)'), findsOneWidget);
+  });
+
+  testWidgets('BookmarksScreen displays saved phone calls, speaking topics, and vocabulary', (tester) async {
+    final appState = AppState();
+    await appState.init();
+
+    final call = LearningContent.phoneScenarios.first;
+    final topic = LearningContent.speakingTopics.first;
+    final word = LearningContent.vocabulary.first;
+
+    await appState.toggleBookmarkedCall(call.id);
+    await appState.toggleBookmarkedSpeaking(topic.id);
+    await appState.toggleSavedWord(word.id);
+
+    expect(appState.totalBookmarksCount, equals(3));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BookmarksScreen(appState: appState),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bookmarks'), findsOneWidget);
+    expect(find.text('Favorite Phone Calls'), findsOneWidget);
+    expect(find.text('Favorite Speaking Topics'), findsOneWidget);
+    expect(find.text('Saved Vocabulary'), findsOneWidget);
+    expect(find.text(call.title), findsOneWidget);
+    expect(find.text(topic.title), findsOneWidget);
+    expect(find.text(word.word), findsOneWidget);
   });
 }

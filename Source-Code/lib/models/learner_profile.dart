@@ -59,6 +59,8 @@ class LearnerProgress {
     this.weeklyXp = const <String, int>{},
     this.completedLessonIds = const <String>{},
     this.savedWordIds = const <String>{},
+    this.bookmarkedCallIds = const <String>{},
+    this.bookmarkedSpeakingIds = const <String>{},
     this.masteredWordIds = const <String>{},
     this.completedSentenceIds = const <String>{},
     this.completedCallIds = const <String>{},
@@ -86,6 +88,8 @@ class LearnerProgress {
   final Map<String, int> weeklyXp;
   final Set<String> completedLessonIds;
   final Set<String> savedWordIds;
+  final Set<String> bookmarkedCallIds;
+  final Set<String> bookmarkedSpeakingIds;
   final Set<String> masteredWordIds;
   final Set<String> completedSentenceIds;
   final Set<String> completedCallIds;
@@ -113,6 +117,8 @@ class LearnerProgress {
     Map<String, int>? weeklyXp,
     Set<String>? completedLessonIds,
     Set<String>? savedWordIds,
+    Set<String>? bookmarkedCallIds,
+    Set<String>? bookmarkedSpeakingIds,
     Set<String>? masteredWordIds,
     Set<String>? completedSentenceIds,
     Set<String>? completedCallIds,
@@ -160,6 +166,9 @@ class LearnerProgress {
       weeklyXp: weeklyXp ?? this.weeklyXp,
       completedLessonIds: completedLessonIds ?? this.completedLessonIds,
       savedWordIds: savedWordIds ?? this.savedWordIds,
+      bookmarkedCallIds: bookmarkedCallIds ?? this.bookmarkedCallIds,
+      bookmarkedSpeakingIds:
+          bookmarkedSpeakingIds ?? this.bookmarkedSpeakingIds,
       masteredWordIds: masteredWordIds ?? this.masteredWordIds,
       completedSentenceIds: completedSentenceIds ?? this.completedSentenceIds,
       completedCallIds: completedCallIds ?? this.completedCallIds,
@@ -191,6 +200,8 @@ class LearnerProgress {
         'weeklyXp': weeklyXp,
         'completedLessonIds': completedLessonIds.toList(),
         'savedWordIds': savedWordIds.toList(),
+        'bookmarkedCallIds': bookmarkedCallIds.toList(),
+        'bookmarkedSpeakingIds': bookmarkedSpeakingIds.toList(),
         'masteredWordIds': masteredWordIds.toList(),
         'completedSentenceIds': completedSentenceIds.toList(),
         'completedCallIds': completedCallIds.toList(),
@@ -266,6 +277,8 @@ class LearnerProgress {
       weeklyXp: parsedWeekly,
       completedLessonIds: readSet('completedLessonIds'),
       savedWordIds: readSet('savedWordIds'),
+      bookmarkedCallIds: readSet('bookmarkedCallIds'),
+      bookmarkedSpeakingIds: readSet('bookmarkedSpeakingIds'),
       masteredWordIds: readSet('masteredWordIds'),
       completedSentenceIds: readSet('completedSentenceIds'),
       completedCallIds: readSet('completedCallIds'),

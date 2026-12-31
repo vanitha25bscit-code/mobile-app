@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import '../widgets/gradient_card.dart';
 import '../widgets/section_header.dart';
 import '../widgets/xp_chart.dart';
+import 'bookmarks_screen.dart';
 import 'progress_dashboard_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -457,6 +458,19 @@ class ProfileScreen extends StatelessWidget {
             },
           ),
           const SizedBox(height: 22),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => BookmarksScreen(appState: appState),
+              ),
+            ),
+            icon: const Icon(Icons.bookmarks_rounded),
+            label: Text(
+              'Saved Bookmarks (${appState.totalBookmarksCount})',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+          const SizedBox(height: 10),
           FilledButton.tonalIcon(
             onPressed: () => _confirmSignOut(context),
             icon: Icon(

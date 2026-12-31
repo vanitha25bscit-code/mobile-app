@@ -249,6 +249,26 @@ class _SpeakingSessionScreenState extends State<SpeakingSessionScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text('${topic.difficulty} Speaking'),
+        actions: [
+          ListenableBuilder(
+            listenable: widget.appState,
+            builder: (context, _) {
+              final isSaved = widget.appState.progress.bookmarkedSpeakingIds
+                  .contains(topic.id);
+              return IconButton(
+                tooltip: isSaved ? 'Remove bookmark' : 'Bookmark topic',
+                onPressed: () =>
+                    widget.appState.toggleBookmarkedSpeaking(topic.id),
+                icon: Icon(
+                  isSaved
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_outline_rounded,
+                  color: isSaved ? scheme.secondary : null,
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),

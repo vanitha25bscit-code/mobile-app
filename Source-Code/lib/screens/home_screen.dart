@@ -28,6 +28,7 @@ class HomeScreen extends StatelessWidget {
     required this.onOpenPronunciation,
     required this.onOpenDailyVocab,
     required this.onOpenProgressDashboard,
+    required this.onOpenBookmarks,
   });
 
   final AppState appState;
@@ -42,6 +43,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenPronunciation;
   final VoidCallback onOpenDailyVocab;
   final VoidCallback onOpenProgressDashboard;
+  final VoidCallback onOpenBookmarks;
 
   String _greeting() {
     final hour = DateTime.now().hour;
@@ -744,6 +746,56 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ],
                 ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 22),
+          SectionHeader(
+            title: 'Saved Bookmarks',
+            actionLabel: 'View all (${appState.totalBookmarksCount})',
+            onAction: onOpenBookmarks,
+          ),
+          const SizedBox(height: 8),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onOpenBookmarks,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    const IconBadge(
+                      icon: Icons.bookmarks_rounded,
+                      color: AppTheme.accentCoral,
+                      size: 46,
+                      iconSize: 22,
+                      radius: 14,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Favorite Conversations & Vocabulary',
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${progress.bookmarkedCallIds.length + progress.bookmarkedSpeakingIds.length} conversations · ${progress.savedWordIds.length} words saved',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

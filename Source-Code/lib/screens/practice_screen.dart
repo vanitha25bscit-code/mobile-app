@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../widgets/audio_recorder_card.dart';
 import '../widgets/gradient_card.dart';
 import '../widgets/icon_badge.dart';
+import 'bookmarks_screen.dart';
 import 'daily_vocab_screen.dart';
 import 'flashcards_screen.dart';
 import 'phone_practice_screen.dart';
@@ -229,6 +230,21 @@ class PracticeScreen extends StatelessWidget {
             metric: 'Record · Stop · Playback · Delete',
             actionLabel: 'Open recorder',
             onTap: () => _openRecorderSheet(context),
+          ),
+          const SizedBox(height: 14),
+          _PracticeTile(
+            icon: Icons.bookmarks_rounded,
+            gradient: AppTheme.sunsetGradient,
+            color: AppTheme.accentCoral,
+            title: 'Saved Bookmarks',
+            subtitle: 'Quickly revisit your favorite phone calls, speaking topics, and saved vocabulary.',
+            metric: '${appState.totalBookmarksCount} saved items',
+            actionLabel: 'Open bookmarks',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => BookmarksScreen(appState: appState),
+              ),
+            ),
           ),
           const SizedBox(height: 22),
           Card(

@@ -38,6 +38,7 @@ class _PhonePracticeScreenState extends State<PhonePracticeScreen> {
   static const List<String> _categoryFilters = <String>[
     'All',
     ...CallCategory.all,
+    'Saved',
   ];
 
   @override
@@ -64,12 +65,15 @@ class _PhonePracticeScreenState extends State<PhonePracticeScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final completed = widget.appState.progress.completedCallIds;
+    final bookmarked = widget.appState.progress.bookmarkedCallIds;
     final total = LearningContent.phoneScenarios.length;
     final scenarios = LearningContent.phoneScenarios.where((s) {
       final matchesDiff =
           _selectedDifficulty == 'All' || s.difficulty == _selectedDifficulty;
-      final matchesCat =
-          _selectedCategory == 'All' || s.category == _selectedCategory;
+      final matchesCat = _selectedCategory == 'All' ||
+          (_selectedCategory == 'Saved'
+              ? bookmarked.contains(s.id)
+              : s.category == _selectedCategory);
       return matchesDiff && matchesCat;
     }).toList();
 
@@ -181,9 +185,11 @@ class _PhonePracticeScreenState extends State<PhonePracticeScreen> {
                 final cat = _categoryFilters[index];
                 final count = cat == 'All'
                     ? total
-                    : LearningContent.phoneScenarios
-                        .where((s) => s.category == cat)
-                        .length;
+                    : (cat == 'Saved'
+                        ? bookmarked.length
+                        : LearningContent.phoneScenarios
+                            .where((s) => s.category == cat)
+                            .length);
                 return ChoiceChip(
                   label: Text(cat == 'All' ? 'All Contexts ($count)' : '$cat ($count)'),
                   selected: _selectedCategory == cat,
@@ -195,6 +201,7 @@ class _PhonePracticeScreenState extends State<PhonePracticeScreen> {
           const SizedBox(height: 16),
           ...scenarios.map((scenario) {
             final isDone = completed.contains(scenario.id);
+            final isSaved = bookmarked.contains(scenario.id);
             final accent = _difficultyColor(scenario.difficulty);
 
             return Padding(
@@ -306,10 +313,22 @@ class _PhonePracticeScreenState extends State<PhonePracticeScreen> {
                             ],
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          color: scheme.onSurfaceVariant,
+                        const SizedBox(width: 4),
+                        IconButton(
+                          tooltip: isSaved ? 'Remove bookmark' : 'Bookmark call',
+                          onPressed: () async {
+                            await widget.appState
+                                .toggleBookmarkedCall(scenario.id);
+                            if (mounted) setState(() {});
+                          },
+                          icon: Icon(
+                            isSaved
+                                ? Icons.bookmark_rounded
+                                : Icons.bookmark_outline_rounded,
+                            color: isSaved
+                                ? scheme.secondary
+                                : scheme.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ),

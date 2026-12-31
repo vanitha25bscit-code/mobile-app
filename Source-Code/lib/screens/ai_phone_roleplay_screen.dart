@@ -356,6 +356,24 @@ class _AiPhoneRoleplayScreenState extends State<AiPhoneRoleplayScreen> {
       appBar: AppBar(
         title: Text('${scenario.category} AI Call'),
         actions: [
+          ListenableBuilder(
+            listenable: widget.appState,
+            builder: (context, _) {
+              final isSaved = widget.appState.progress.bookmarkedCallIds
+                  .contains(scenario.id);
+              return IconButton(
+                tooltip: isSaved ? 'Remove bookmark' : 'Bookmark call',
+                onPressed: () =>
+                    widget.appState.toggleBookmarkedCall(scenario.id),
+                icon: Icon(
+                  isSaved
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_outline_rounded,
+                  color: isSaved ? scheme.secondary : null,
+                ),
+              );
+            },
+          ),
           IconButton(
             tooltip: _autoSpeak ? 'Mute caller voice' : 'Unmute caller voice',
             onPressed: () async {

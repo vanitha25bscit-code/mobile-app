@@ -28,6 +28,7 @@ class _SpeakingPracticeScreenState extends State<SpeakingPracticeScreen> {
   static const List<String> _filters = <String>[
     'All',
     ...CallDifficulty.all,
+    'Saved',
   ];
 
   @override
@@ -53,12 +54,17 @@ class _SpeakingPracticeScreenState extends State<SpeakingPracticeScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final completed = widget.appState.progress.completedSpeakingIds;
+    final bookmarked = widget.appState.progress.bookmarkedSpeakingIds;
     final total = LearningContent.speakingTopics.length;
     final topics = _selectedDifficulty == 'All'
         ? LearningContent.speakingTopics
-        : LearningContent.speakingTopics
-            .where((t) => t.difficulty == _selectedDifficulty)
-            .toList();
+        : (_selectedDifficulty == 'Saved'
+            ? LearningContent.speakingTopics
+                .where((t) => bookmarked.contains(t.id))
+                .toList()
+            : LearningContent.speakingTopics
+                .where((t) => t.difficulty == _selectedDifficulty)
+                .toList());
 
     return Scaffold(
       appBar: AppBar(
@@ -125,9 +131,11 @@ class _SpeakingPracticeScreenState extends State<SpeakingPracticeScreen> {
                 final diff = _filters[index];
                 final count = diff == 'All'
                     ? total
-                    : LearningContent.speakingTopics
-                        .where((t) => t.difficulty == diff)
-                        .length;
+                    : (diff == 'Saved'
+                        ? bookmarked.length
+                        : LearningContent.speakingTopics
+                            .where((t) => t.difficulty == diff)
+                            .length);
                 return FilterChip(
                   label: Text('$diff ($count)'),
                   selected: _selectedDifficulty == diff,
@@ -139,6 +147,7 @@ class _SpeakingPracticeScreenState extends State<SpeakingPracticeScreen> {
           const SizedBox(height: 16),
           ...topics.map((topic) {
             final isDone = completed.contains(topic.id);
+            final isSaved = bookmarked.contains(topic.id);
             final accent = _difficultyColor(topic.difficulty);
 
             return Padding(
@@ -228,10 +237,22 @@ class _SpeakingPracticeScreenState extends State<SpeakingPracticeScreen> {
                             ],
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          color: scheme.onSurfaceVariant,
+                        const SizedBox(width: 4),
+                        IconButton(
+                          tooltip: isSaved ? 'Remove bookmark' : 'Bookmark topic',
+                          onPressed: () async {
+                            await widget.appState
+                                .toggleBookmarkedSpeaking(topic.id);
+                            if (mounted) setState(() {});
+                          },
+                          icon: Icon(
+                            isSaved
+                                ? Icons.bookmark_rounded
+                                : Icons.bookmark_outline_rounded,
+                            color: isSaved
+                                ? scheme.secondary
+                                : scheme.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ),
