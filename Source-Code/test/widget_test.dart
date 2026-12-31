@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:calloralang/app.dart';
 import 'package:calloralang/data/learning_content.dart';
+import 'package:calloralang/models/learning_models.dart';
 import 'package:calloralang/providers/app_state.dart';
 
 void main() {
@@ -148,6 +149,47 @@ void main() {
       final sortedTokens = List<String>.from(challenge.tokens)..sort();
       final sortedAnswer = List<String>.from(challenge.answer)..sort();
       expect(sortedTokens, equals(sortedAnswer), reason: 'Mismatch in ${challenge.id}');
+    }
+  });
+
+  test('AppState completes telephone scenarios and unlocks Phone Pro badge', () async {
+    final appState = AppState();
+    await appState.init();
+
+    final beg = LearningContent.phoneScenarios
+        .where((s) => s.difficulty == CallDifficulty.beginner)
+        .first;
+    final adv = LearningContent.phoneScenarios
+        .where((s) => s.difficulty == CallDifficulty.advanced)
+        .first;
+
+    final firstAward = await appState.completePhoneCall(beg);
+    expect(firstAward, isTrue);
+    expect(appState.progress.totalXp, equals(beg.xpReward));
+
+    final repeatAward = await appState.completePhoneCall(beg);
+    expect(repeatAward, isFalse);
+
+    await appState.completePhoneCall(adv);
+    expect(appState.progress.completedCallIds.length, equals(2));
+    final phoneBadge =
+        appState.achievements.firstWhere((a) => a.id == 'phone_pro');
+    expect(phoneBadge.unlocked, isTrue);
+  });
+
+  test('Phone scenarios cover Beginner, Intermediate, and Advanced with valid options', () {
+    for (final diff in CallDifficulty.all) {
+      expect(
+        LearningContent.phoneScenarios.any((s) => s.difficulty == diff),
+        isTrue,
+        reason: 'Missing difficulty $diff',
+      );
+    }
+    for (final scenario in LearningContent.phoneScenarios) {
+      expect(scenario.exchanges, isNotEmpty);
+      for (final ex in scenario.exchanges) {
+        expect(ex.bestOptionIndex, inInclusiveRange(0, ex.options.length - 1));
+      }
     }
   });
 }

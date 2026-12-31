@@ -1054,6 +1054,315 @@ abstract final class LearningContent {
     ),
   ];
 
+  static const List<PhoneScenario> phoneScenarios = <PhoneScenario>[
+    PhoneScenario(
+      id: 'call_beg_clinic',
+      title: "Booking a Doctor's Appointment",
+      subtitle: 'Schedule a checkup, spell your name, and confirm the time.',
+      difficulty: CallDifficulty.beginner,
+      cefr: 'A1–A2',
+      callerName: 'Claire',
+      callerRole: 'Clinic Receptionist',
+      durationMinutes: 4,
+      xpReward: 25,
+      usefulPhrases: <String>[
+        "I'd like to book an appointment.",
+        'Could you repeat that, please?',
+        'That works for me, thank you.',
+      ],
+      exchanges: <CallExchange>[
+        CallExchange(
+          callerLine: 'Good morning, City Health Clinic. Claire speaking. How can I help you today?',
+          callerContext: 'Friendly clinic greeting',
+          options: <String>[
+            "Hi Claire, I'd like to book a checkup appointment for this week, please.",
+            'Give me a doctor right now.',
+            'Hello, I am sick yesterday.',
+          ],
+          bestOptionIndex: 0,
+          feedback: '"I\'d like to book..." is polite, clear, and states the purpose of your call right away.',
+        ),
+        CallExchange(
+          callerLine: 'Of course! We have an opening on Thursday at 10:30 AM. Does that work for you?',
+          callerContext: 'Offering a time slot',
+          options: <String>[
+            'No, Thursday is never.',
+            'Yes, Thursday at 10:30 AM works great for me. Thank you!',
+            'Maybe I come when I want.',
+          ],
+          bestOptionIndex: 1,
+          feedback: 'Repeating the day and time confirms both sides heard the exact same appointment slot.',
+        ),
+        CallExchange(
+          callerLine: "Wonderful, you're all booked in. Anything else I can help with today?",
+          callerContext: 'Closing the call',
+          options: <String>[
+            "That's everything, thanks so much for your help. Have a great day!",
+            'Bye.',
+            'Why are you asking me?',
+          ],
+          bestOptionIndex: 0,
+          feedback: 'A warm closing thanks the receptionist and signals the call is complete.',
+        ),
+      ],
+    ),
+    PhoneScenario(
+      id: 'call_beg_takeout',
+      title: 'Ordering Takeout by Phone',
+      subtitle: 'Place a clear food order and confirm pickup timing.',
+      difficulty: CallDifficulty.beginner,
+      cefr: 'A1–A2',
+      callerName: 'Marco',
+      callerRole: 'Bistro Counter Staff',
+      durationMinutes: 4,
+      xpReward: 25,
+      usefulPhrases: <String>[
+        'Could I place an order for pickup?',
+        'No onions, please.',
+        'How long will it take?',
+      ],
+      exchanges: <CallExchange>[
+        CallExchange(
+          callerLine: 'Thanks for calling Olive Bistro! Are you calling for delivery or pickup?',
+          callerContext: 'Busy restaurant counter',
+          options: <String>[
+            'Food.',
+            "Hi! I'd like to place an order for pickup, please.",
+            'I am hungry very much.',
+          ],
+          bestOptionIndex: 1,
+          feedback: 'Answering the pickup/delivery question right away saves time on a busy line.',
+        ),
+        CallExchange(
+          callerLine: 'Got it, one Margherita pizza and a Caesar salad. Any allergies or special requests?',
+          callerContext: 'Checking order details',
+          options: <String>[
+            'Could you please put the dressing on the side? Thank you.',
+            'Do not put anything.',
+            'Salad is green.',
+          ],
+          bestOptionIndex: 0,
+          feedback: '"Could you please..." is polite and specific about how you want your order prepared.',
+        ),
+        CallExchange(
+          callerLine: "No problem at all. It'll be ready in about 15 minutes under your name.",
+          callerContext: 'Confirming pickup time',
+          options: <String>[
+            '15 minutes is bad.',
+            'Perfect, see you in 15 minutes. Thanks!',
+            'Wait for me forever.',
+          ],
+          bestOptionIndex: 1,
+          feedback: 'Short, friendly, and confirms when you will arrive.',
+        ),
+      ],
+    ),
+    PhoneScenario(
+      id: 'call_int_reschedule',
+      title: 'Rescheduling a Client Call',
+      subtitle: 'Apologize professionally, propose alternatives, and confirm.',
+      difficulty: CallDifficulty.intermediate,
+      cefr: 'B1–B2',
+      callerName: 'Hannah',
+      callerRole: 'Project Partner',
+      durationMinutes: 5,
+      xpReward: 35,
+      usefulPhrases: <String>[
+        'Something urgent came up on my end.',
+        'Would either Tuesday or Wednesday suit you?',
+        "I'll send an updated calendar invite.",
+      ],
+      exchanges: <CallExchange>[
+        CallExchange(
+          callerLine: 'Hi! Hannah speaking. Are we still on for our 2 PM design review?',
+          callerContext: 'Professional check-in',
+          options: <String>[
+            'Hi Hannah, thanks for picking up. Something urgent came up — could we move our 2 PM call?',
+            'No, I cannot talk today.',
+            'Why did you call me?',
+          ],
+          bestOptionIndex: 0,
+          feedback: 'Explaining briefly and asking politely to reschedule keeps the relationship positive.',
+        ),
+        CallExchange(
+          callerLine: 'Sure, no problem. When works better for you this week?',
+          callerContext: 'Finding a new slot',
+          options: <String>[
+            'Anytime.',
+            'Would tomorrow at 11 AM or Thursday afternoon work on your calendar?',
+            'Pick a day yourself.',
+          ],
+          bestOptionIndex: 1,
+          feedback: 'Offering two specific options speeds up scheduling and respects the other person\'s time.',
+        ),
+        CallExchange(
+          callerLine: 'Tomorrow at 11 AM works well for me.',
+          callerContext: 'Confirming next steps',
+          options: <String>[
+            "Great, I'll send an updated calendar invite right after this call. Appreciate your flexibility!",
+            'Okay, bye.',
+            'Do not forget.',
+          ],
+          bestOptionIndex: 0,
+          feedback: 'Owning the calendar update and thanking them for their flexibility sounds polished and reliable.',
+        ),
+      ],
+    ),
+    PhoneScenario(
+      id: 'call_int_hotel',
+      title: 'Hotel Check-In & Request',
+      subtitle: 'Ask about early check-in, luggage storage, and shuttle times.',
+      difficulty: CallDifficulty.intermediate,
+      cefr: 'B1–B2',
+      callerName: 'Liam',
+      callerRole: 'Hotel Front Desk',
+      durationMinutes: 5,
+      xpReward: 35,
+      usefulPhrases: <String>[
+        "I have a reservation under...",
+        'Would it be possible to check in early?',
+        'Could you let me know the shuttle schedule?',
+      ],
+      exchanges: <CallExchange>[
+        CallExchange(
+          callerLine: 'Grand Harbor Hotel, front desk. Liam speaking. How may I assist you?',
+          callerContext: 'Polite hospitality greeting',
+          options: <String>[
+            'Hi Liam, I have a reservation for tonight and my flight lands early. Could I ask about early check-in?',
+            'Give me my room key fast.',
+            'I am at the airport now.',
+          ],
+          bestOptionIndex: 0,
+          feedback: 'Stating your reservation context before asking your question helps front-desk staff help you faster.',
+        ),
+        CallExchange(
+          callerLine: "Check-in is usually at 3 PM, though we're happy to store your bags if your room isn't ready yet.",
+          callerContext: 'Offering a helpful option',
+          options: <String>[
+            'That sounds wonderful, thank you. Also, does your airport shuttle run every hour?',
+            'I do not like waiting.',
+            'Where is my luggage?',
+          ],
+          bestOptionIndex: 0,
+          feedback: 'Accepting the offer warmly before transitioning with "Also..." keeps the call smooth.',
+        ),
+        CallExchange(
+          callerLine: 'Yes, it leaves Terminal 2 on the hour. Just look for the blue Grand Harbor sign.',
+          callerContext: 'Giving clear instructions',
+          options: <String>[
+            'Got it — Terminal 2 on the hour. Thanks for all your help, Liam!',
+            'Okay.',
+            'Tell me again slowly.',
+          ],
+          bestOptionIndex: 0,
+          feedback: 'Echoing key details ("Terminal 2 on the hour") prevents misunderstandings.',
+        ),
+      ],
+    ),
+    PhoneScenario(
+      id: 'call_adv_escalation',
+      title: 'Handling a Service Escalation',
+      subtitle: 'De-escalate a frustrated client and commit to a concrete SLA.',
+      difficulty: CallDifficulty.advanced,
+      cefr: 'C1',
+      callerName: 'Victoria',
+      callerRole: 'Enterprise Client',
+      durationMinutes: 6,
+      xpReward: 50,
+      usefulPhrases: <String>[
+        'I completely understand your frustration.',
+        'Here is what I am doing right now to resolve this.',
+        'You have my word I will follow up by...',
+      ],
+      exchanges: <CallExchange>[
+        CallExchange(
+          callerLine: "Look, our billing export failed twice today and our finance close is in three hours. What's going on?",
+          callerContext: 'Urgent, frustrated client',
+          options: <String>[
+            "I hear how stressful this is with your finance close approaching. Let's get this resolved immediately.",
+            'Calm down, it is only a small bug.',
+            'It is not my fault, ask engineering.',
+          ],
+          bestOptionIndex: 0,
+          feedback: 'Empathy without defensiveness immediately lowers tension and builds trust.',
+        ),
+        CallExchange(
+          callerLine: 'Fine, I just need to know when we can actually download the report.',
+          callerContext: 'Asking for concrete timeline',
+          options: <String>[
+            'Probably sometime later this week.',
+            'Our lead engineer is patching the export job now, and I will personally verify your file within 45 minutes.',
+            'Wait for an automated email.',
+          ],
+          bestOptionIndex: 1,
+          feedback: 'Giving a clear owner, concrete action, and exact timeframe demonstrates executive accountability.',
+        ),
+        CallExchange(
+          callerLine: "Alright, 45 minutes works. Please don't leave us hanging before 5 PM.",
+          callerContext: 'Confirming accountability',
+          options: <String>[
+            'You have my word — I will call you back at 4:15 PM sharp with a status update either way.',
+            'Sure, we will see.',
+            'No promises.',
+          ],
+          bestOptionIndex: 0,
+          feedback: 'Committing to a specific callback time reassures the client even if an edge case arises.',
+        ),
+      ],
+    ),
+    PhoneScenario(
+      id: 'call_adv_interview',
+      title: 'Executive Phone Screen Interview',
+      subtitle: 'Pitch your impact concisely and ask a strategic closing question.',
+      difficulty: CallDifficulty.advanced,
+      cefr: 'C1',
+      callerName: 'David',
+      callerRole: 'Head of Product',
+      durationMinutes: 6,
+      xpReward: 50,
+      usefulPhrases: <String>[
+        'To summarize my impact concisely...',
+        'What stood out most to me was...',
+        'How do you define success in the first 90 days?',
+      ],
+      exchanges: <CallExchange>[
+        CallExchange(
+          callerLine: 'Thanks for making time today! To kick us off, could you walk me through a project you led that moved the needle?',
+          callerContext: 'Opening interview question',
+          options: <String>[
+            'I led our mobile onboarding redesign, which lifted 7-day activation by 18% while cutting support tickets in half.',
+            'I worked on many things at my old company.',
+            'Look at my resume, it is all there.',
+          ],
+          bestOptionIndex: 0,
+          feedback: 'Leading with scope + measurable outcome is crisp, memorable, and ideal for a phone screen.',
+        ),
+        CallExchange(
+          callerLine: "Impressive results. What's motivating your move to a new team right now?",
+          callerContext: 'Probing motivation',
+          options: <String>[
+            'I just want a higher salary.',
+            "I'm eager to apply that growth experience to a mission-driven product where cross-functional speed matters.",
+            'My current boss is annoying.',
+          ],
+          bestOptionIndex: 1,
+          feedback: 'Framing your move positively around growth and product alignment leaves a strong impression.',
+        ),
+        CallExchange(
+          callerLine: 'We have two minutes left — what questions do you have for me?',
+          callerContext: 'Closing Q&A',
+          options: <String>[
+            'No questions, I am good.',
+            'What would a standout first 90 days look like for the person stepping into this role?',
+            'When do I get vacation days?',
+          ],
+          bestOptionIndex: 1,
+          feedback: 'Asking about 90-day success signals strategic thinking and genuine ownership.',
+        ),
+      ],
+    ),
+  ];
+
   static VocabWord wordOfTheDay() {
     final now = DateTime.now();
     final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;

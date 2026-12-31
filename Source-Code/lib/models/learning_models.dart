@@ -176,3 +176,57 @@ class Achievement {
   final String iconName;
   final bool unlocked;
 }
+
+class CallDifficulty {
+  const CallDifficulty._();
+
+  static const String beginner = 'Beginner';
+  static const String intermediate = 'Intermediate';
+  static const String advanced = 'Advanced';
+
+  static const List<String> all = <String>[beginner, intermediate, advanced];
+}
+
+class CallExchange {
+  const CallExchange({
+    required this.callerLine,
+    required this.callerContext,
+    required this.options,
+    required this.bestOptionIndex,
+    required this.feedback,
+  });
+
+  final String callerLine;
+  final String callerContext;
+  final List<String> options;
+  final int bestOptionIndex;
+  final String feedback;
+}
+
+class PhoneScenario {
+  const PhoneScenario({
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.difficulty,
+    required this.cefr,
+    required this.callerName,
+    required this.callerRole,
+    required this.durationMinutes,
+    required this.xpReward,
+    required this.usefulPhrases,
+    required this.exchanges,
+  });
+
+  final String id;
+  final String title;
+  final String subtitle;
+  final String difficulty;
+  final String cefr;
+  final String callerName;
+  final String callerRole;
+  final int durationMinutes;
+  final int xpReward;
+  final List<String> usefulPhrases;
+  final List<CallExchange> exchanges;
+}

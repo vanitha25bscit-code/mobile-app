@@ -30,6 +30,8 @@ class ProfileScreen extends StatelessWidget {
         return Icons.star_rounded;
       case 'medal':
         return Icons.military_tech_rounded;
+      case 'phone':
+        return Icons.phone_in_talk_rounded;
       default:
         return Icons.workspace_premium_rounded;
     }

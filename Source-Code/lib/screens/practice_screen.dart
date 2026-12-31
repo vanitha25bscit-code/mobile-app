@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import '../widgets/gradient_card.dart';
 import '../widgets/icon_badge.dart';
 import 'flashcards_screen.dart';
+import 'phone_practice_screen.dart';
 import 'quiz_screen.dart';
 import 'sentence_builder_screen.dart';
 
@@ -110,6 +111,21 @@ class PracticeScreen extends StatelessWidget {
             actionLabel: 'Build sentences',
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => SentenceBuilderScreen(appState: appState)),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _PracticeTile(
+            icon: Icons.phone_in_talk_rounded,
+            gradient: AppTheme.violetGradient,
+            color: AppTheme.irisViolet,
+            title: 'Telephone Conversations',
+            subtitle: 'Practice real-life phone calls across Beginner, Intermediate & Advanced levels.',
+            metric: '${progress.completedCallIds.length}/${LearningContent.phoneScenarios.length} calls · 3 levels',
+            actionLabel: 'Practice calls',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => PhonePracticeScreen(appState: appState),
+              ),
             ),
           ),
           const SizedBox(height: 22),

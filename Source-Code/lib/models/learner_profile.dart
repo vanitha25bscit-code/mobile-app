@@ -19,6 +19,7 @@ class LearnerProgress {
     this.savedWordIds = const <String>{},
     this.masteredWordIds = const <String>{},
     this.completedSentenceIds = const <String>{},
+    this.completedCallIds = const <String>{},
     this.quizzesCompleted = 0,
     this.bestQuizScore = 0,
     this.lastLessonId = '',
@@ -40,6 +41,7 @@ class LearnerProgress {
   final Set<String> savedWordIds;
   final Set<String> masteredWordIds;
   final Set<String> completedSentenceIds;
+  final Set<String> completedCallIds;
   final int quizzesCompleted;
   final int bestQuizScore;
   final String lastLessonId;
@@ -61,6 +63,7 @@ class LearnerProgress {
     Set<String>? savedWordIds,
     Set<String>? masteredWordIds,
     Set<String>? completedSentenceIds,
+    Set<String>? completedCallIds,
     int? quizzesCompleted,
     int? bestQuizScore,
     String? lastLessonId,
@@ -82,6 +85,7 @@ class LearnerProgress {
       savedWordIds: savedWordIds ?? this.savedWordIds,
       masteredWordIds: masteredWordIds ?? this.masteredWordIds,
       completedSentenceIds: completedSentenceIds ?? this.completedSentenceIds,
+      completedCallIds: completedCallIds ?? this.completedCallIds,
       quizzesCompleted: quizzesCompleted ?? this.quizzesCompleted,
       bestQuizScore: bestQuizScore ?? this.bestQuizScore,
       lastLessonId: lastLessonId ?? this.lastLessonId,
@@ -105,6 +109,7 @@ class LearnerProgress {
         'savedWordIds': savedWordIds.toList(),
         'masteredWordIds': masteredWordIds.toList(),
         'completedSentenceIds': completedSentenceIds.toList(),
+        'completedCallIds': completedCallIds.toList(),
         'quizzesCompleted': quizzesCompleted,
         'bestQuizScore': bestQuizScore,
         'lastLessonId': lastLessonId,
@@ -154,6 +159,7 @@ class LearnerProgress {
       savedWordIds: readSet('savedWordIds'),
       masteredWordIds: readSet('masteredWordIds'),
       completedSentenceIds: readSet('completedSentenceIds'),
+      completedCallIds: readSet('completedCallIds'),
       quizzesCompleted: (json['quizzesCompleted'] as num?)?.toInt() ?? 0,
       bestQuizScore: (json['bestQuizScore'] as num?)?.toInt() ?? 0,
       lastLessonId: json['lastLessonId'] as String? ?? '',

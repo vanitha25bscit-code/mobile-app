@@ -6,6 +6,7 @@ import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/category_card.dart';
 import '../widgets/gradient_card.dart';
+import '../widgets/icon_badge.dart';
 import '../widgets/progress_ring.dart';
 import '../widgets/section_header.dart';
 import '../widgets/stat_pill.dart';
@@ -21,6 +22,7 @@ class HomeScreen extends StatelessWidget {
     required this.onOpenQuiz,
     required this.onOpenFlashcards,
     required this.onOpenSentenceBuilder,
+    required this.onOpenPhonePractice,
   });
 
   final AppState appState;
@@ -29,6 +31,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenQuiz;
   final VoidCallback onOpenFlashcards;
   final VoidCallback onOpenSentenceBuilder;
+  final ValueChanged<String> onOpenPhonePractice;
 
   String _greeting() {
     final hour = DateTime.now().hour;
@@ -301,6 +304,65 @@ class HomeScreen extends StatelessWidget {
                 onTap: item.onTap,
               );
             },
+          ),
+          const SizedBox(height: 22),
+          SectionHeader(
+            title: 'Telephone Conversation Practice',
+            actionLabel: 'All calls',
+            onAction: () => onOpenPhonePractice('All'),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const IconBadge(
+                        icon: Icons.phone_in_talk_rounded,
+                        gradient: AppTheme.violetGradient,
+                        size: 46,
+                        iconSize: 23,
+                        radius: 14,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Speak naturally on calls',
+                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${progress.completedCallIds.length}/${LearningContent.phoneScenarios.length} scenarios completed',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: CallDifficulty.all.map((diff) {
+                      return ActionChip(
+                        avatar: const Icon(Icons.call_rounded, size: 16),
+                        label: Text(diff),
+                        onPressed: () => onOpenPhonePractice(diff),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 22),
           const SectionHeader(title: "Today's Goals"),

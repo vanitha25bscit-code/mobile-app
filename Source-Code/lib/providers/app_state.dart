@@ -267,6 +267,17 @@ class AppState extends ChangeNotifier {
     return !alreadyDone;
   }
 
+  Future<bool> completePhoneCall(PhoneScenario scenario) async {
+    final alreadyDone = _progress.completedCallIds.contains(scenario.id);
+    final nextSet = Set<String>.from(_progress.completedCallIds)..add(scenario.id);
+    _progress = _progress.copyWith(completedCallIds: nextSet);
+    if (!alreadyDone) {
+      _awardXp(scenario.xpReward);
+    }
+    await _persist();
+    return !alreadyDone;
+  }
+
   Future<void> resetProgress() async {
     final keptName = _progress.learnerName;
     final keptEmail = _progress.userEmail;
@@ -377,6 +388,13 @@ class AppState extends ChangeNotifier {
           description: 'Complete all 8 lessons.',
           iconName: 'medal',
           unlocked: _progress.completedLessonIds.length >= LearningContent.lessons.length,
+        ),
+        Achievement(
+          id: 'phone_pro',
+          title: 'Phone Pro',
+          description: 'Complete 2 telephone practice calls.',
+          iconName: 'phone',
+          unlocked: _progress.completedCallIds.length >= 2,
         ),
       ];
 }

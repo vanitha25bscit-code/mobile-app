@@ -5,6 +5,7 @@ import 'screens/auth_screen.dart';
 import 'screens/flashcards_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/learn_screen.dart';
+import 'screens/phone_practice_screen.dart';
 import 'screens/practice_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/quiz_screen.dart';
@@ -87,6 +88,15 @@ class _CalloraLangAppState extends State<CalloraLangApp> {
                               MaterialPageRoute<void>(
                                 builder: (_) =>
                                     SentenceBuilderScreen(appState: _appState),
+                              ),
+                            ),
+                            onOpenPhonePractice: (difficulty) =>
+                                Navigator.of(navContext).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => PhonePracticeScreen(
+                                  appState: _appState,
+                                  initialDifficulty: difficulty,
+                                ),
                               ),
                             ),
                           ),
