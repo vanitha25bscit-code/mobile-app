@@ -24,7 +24,7 @@
   - **Telephone Conversations:** 9 interactive real-world phone call simulations across **Personal**, **Educational**, and **Professional** contexts (and **Beginner**, **Intermediate**, and **Advanced** levels) with live call transcripts, useful phrase chips, instant tone feedback, and XP rewards.
   - **Pronunciation Coach:** 6 targeted pronunciation drills (`/θ/ & /ð/`, `/v/ vs /w/`, silent letters, `-ed` endings, word stress, connected speech) with IPA, syllable breakdowns, mouth/tongue tips, model audio playback, and instant word-by-word corrections.
   - **Daily Speaking Practice:** 6 guided speaking sessions across **Beginner**, **Intermediate**, and **Advanced** levels with IPA key phrases, live speaking timer, scratchpad notes, sample responses, and self-checklists.
-  - **Quiz:** 15 multiple-choice questions across Vocabulary, Grammar, and Idioms with instant feedback, explanations, and XP bonuses.
+  - **Quiz:** 15 multiple-choice questions across Vocabulary, Grammar, and Idioms with AI voice playback (`Listen to question & choices`, per-option audio, explanation playback, and optional auto-read), instant feedback, and XP bonuses.
   - **Smart Flashcards:** Tappable flip cards with pronunciation, definitions, examples, synonyms, and mastery tracking.
   - **Sentence Builder:** 10 word-order challenges with hints, instant checking, and grammar notes.
 - **Daily English Vocabulary:** Dedicated `Daily Vocabulary` section with a rotating 5-word daily set, clear meanings, IPA phonetics, example sentences, synonyms, "Play All" & per-word AI voice playback (`Play / Pause / Stop`), and bookmark/mastery tracking.

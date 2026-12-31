@@ -3,20 +3,31 @@ import 'package:material_ui/material_ui.dart';
 import '../data/learning_content.dart';
 import '../models/learning_models.dart';
 import '../providers/app_state.dart';
+import '../services/tts_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_card.dart';
+import '../widgets/tts_control_bar.dart';
 
 class QuizScreen extends StatefulWidget {
-  const QuizScreen({super.key, required this.appState});
+  const QuizScreen({
+    super.key,
+    required this.appState,
+    this.ttsService,
+  });
 
   final AppState appState;
+  final TtsService? ttsService;
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
 }
 
 class _QuizScreenState extends State<QuizScreen> {
+  late final TtsService _ttsService;
+  late final bool _ownsTts;
+
   String _selectedCategory = 'All';
+  bool _autoRead = false;
   int _index = 0;
   int _score = 0;
   int? _pickedOption;
@@ -24,6 +35,27 @@ class _QuizScreenState extends State<QuizScreen> {
   bool _finished = false;
   bool _started = false;
   List<QuizQuestion> _questions = LearningContent.quizQuestions;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsTts = widget.ttsService == null;
+    _ttsService = widget.ttsService ?? TtsService();
+  }
+
+  @override
+  void dispose() {
+    if (_ownsTts) _ttsService.stop();
+    super.dispose();
+  }
+
+  String _questionScript(QuizQuestion q) {
+    final opts = List<String>.generate(
+      q.options.length,
+      (i) => 'Option ${String.fromCharCode(65 + i)}: ${q.options[i]}.',
+    ).join(' ');
+    return '${q.prompt} $opts';
+  }
 
   void _startQuiz() {
     final pool = _selectedCategory == 'All'
@@ -40,32 +72,64 @@ class _QuizScreenState extends State<QuizScreen> {
       _finished = false;
       _started = true;
     });
+    if (_autoRead && pool.isNotEmpty) {
+      _ttsService.play(
+        _questionScript(pool.first),
+        id: 'quiz_q_${pool.first.id}',
+      );
+    }
   }
 
   void _selectOption(int optionIndex) {
     if (_answered) return;
     final question = _questions[_index];
+    final isCorrect = optionIndex == question.correctIndex;
     setState(() {
       _pickedOption = optionIndex;
       _answered = true;
-      if (optionIndex == question.correctIndex) {
+      if (isCorrect) {
         _score += 1;
       }
     });
+    if (_autoRead) {
+      final prefix = isCorrect ? 'Correct!' : 'Not quite.';
+      _ttsService.play(
+        '$prefix ${question.explanation}',
+        id: 'quiz_exp_${question.id}',
+      );
+    }
   }
 
   Future<void> _nextQuestion() async {
+    await _ttsService.stop();
     if (_index + 1 >= _questions.length) {
       await widget.appState.recordQuizResult(score: _score, total: _questions.length);
       if (!mounted) return;
       setState(() => _finished = true);
+      if (_autoRead) {
+        final pct = _questions.isEmpty
+            ? 0
+            : ((_score / _questions.length) * 100).round();
+        _ttsService.play(
+          'Quiz complete! You scored $_score out of ${_questions.length}, or $pct percent.',
+          id: 'quiz_summary',
+        );
+      }
       return;
     }
+    final nextIdx = _index + 1;
     setState(() {
-      _index += 1;
+      _index = nextIdx;
       _pickedOption = null;
       _answered = false;
     });
+    if (_autoRead) {
+      final nextQ = _questions[nextIdx];
+      _ttsService.play(
+        _questionScript(nextQ),
+        id: 'quiz_q_${nextQ.id}',
+      );
+    }
   }
 
   @override
@@ -100,7 +164,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     ),
                     SizedBox(height: 6),
                     Text(
-                      'Earn 8 XP per correct answer plus a 15 XP bonus for scoring 80% or higher.',
+                      'Multiple-choice questions with AI voice playback. Earn 8 XP per correct answer plus 15 XP bonus at 80%+.',
                       style: TextStyle(color: Colors.white, height: 1.4),
                     ),
                   ],
@@ -129,6 +193,22 @@ class _QuizScreenState extends State<QuizScreen> {
                     onSelected: (_) => setState(() => _selectedCategory = cat),
                   );
                 }).toList(),
+              ),
+              const SizedBox(height: 18),
+              Card(
+                child: SwitchListTile(
+                  value: _autoRead,
+                  onChanged: (v) => setState(() => _autoRead = v),
+                  secondary: Icon(Icons.volume_up_rounded, color: scheme.primary),
+                  title: const Text(
+                    'Auto-read questions & feedback',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+                  ),
+                  subtitle: const Text(
+                    'Speak each question and explanation aloud automatically.',
+                    style: TextStyle(fontSize: 12.5),
+                  ),
+                ),
               ),
               const Spacer(),
               SizedBox(
@@ -203,12 +283,24 @@ class _QuizScreenState extends State<QuizScreen> {
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 14),
+                    TtsControlBar(
+                      ttsService: _ttsService,
+                      text:
+                          'Quiz complete! You scored $_score out of $total, which is $percent percent, and earned $xpEarned XP.',
+                      playbackId: 'quiz_summary_bar',
+                      label: 'Listen to summary',
+                      showSpeedToggle: false,
+                    ),
+                    const SizedBox(height: 20),
                     Row(
                       children: [
                         Expanded(
                           child: OutlinedButton(
-                            onPressed: () => setState(() => _started = false),
+                            onPressed: () {
+                              _ttsService.stop();
+                              setState(() => _started = false);
+                            },
                             child: const Text('Topics'),
                           ),
                         ),
@@ -237,6 +329,18 @@ class _QuizScreenState extends State<QuizScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Question ${_index + 1} of ${_questions.length}'),
+        actions: [
+          IconButton(
+            tooltip: _autoRead ? 'Disable auto-read' : 'Enable auto-read',
+            onPressed: () async {
+              setState(() => _autoRead = !_autoRead);
+              if (!_autoRead) await _ttsService.stop();
+            },
+            icon: Icon(
+              _autoRead ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+            ),
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -271,12 +375,24 @@ class _QuizScreenState extends State<QuizScreen> {
           Card(
             child: Padding(
               padding: const EdgeInsets.all(20),
-              child: Text(
-                question.prompt,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      height: 1.35,
-                    ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    question.prompt,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          height: 1.35,
+                        ),
+                  ),
+                  const SizedBox(height: 14),
+                  TtsControlBar(
+                    ttsService: _ttsService,
+                    text: _questionScript(question),
+                    playbackId: 'quiz_q_${question.id}',
+                    label: 'Listen to question & choices',
+                  ),
+                ],
               ),
             ),
           ),
@@ -307,13 +423,16 @@ class _QuizScreenState extends State<QuizScreen> {
                 color: bgColor,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(color: borderColor, width: _answered && (isRight || isPicked) ? 1.8 : 1),
+                  side: BorderSide(
+                    color: borderColor,
+                    width: _answered && (isRight || isPicked) ? 1.8 : 1,
+                  ),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: _answered ? null : () => _selectOption(i),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     child: Row(
                       children: [
                         Container(
@@ -334,10 +453,28 @@ class _QuizScreenState extends State<QuizScreen> {
                         Expanded(
                           child: Text(
                             question.options[i],
-                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
-                        if (statusIcon != null) Icon(statusIcon, color: iconColor),
+                        if (statusIcon != null)
+                          Icon(statusIcon, color: iconColor)
+                        else
+                          IconButton(
+                            tooltip: 'Hear option ${String.fromCharCode(65 + i)}',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () => _ttsService.play(
+                              question.options[i],
+                              id: 'quiz_opt_${question.id}_$i',
+                            ),
+                            icon: Icon(
+                              Icons.volume_up_outlined,
+                              size: 19,
+                              color: scheme.primary,
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -371,6 +508,14 @@ class _QuizScreenState extends State<QuizScreen> {
                     Text(
                       question.explanation,
                       style: const TextStyle(height: 1.4),
+                    ),
+                    const SizedBox(height: 10),
+                    TtsControlBar(
+                      ttsService: _ttsService,
+                      text: question.explanation,
+                      playbackId: 'quiz_exp_${question.id}',
+                      label: 'Hear explanation',
+                      showSpeedToggle: false,
                     ),
                   ],
                 ),

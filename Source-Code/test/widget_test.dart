@@ -7,6 +7,7 @@ import 'package:calloralang/data/learning_content.dart';
 import 'package:calloralang/models/learning_models.dart';
 import 'package:calloralang/providers/app_state.dart';
 import 'package:calloralang/screens/daily_vocab_screen.dart';
+import 'package:calloralang/screens/quiz_screen.dart';
 import 'package:calloralang/services/ai_voice_coach.dart';
 import 'package:calloralang/services/speech_service.dart';
 import 'package:calloralang/services/tts_service.dart';
@@ -433,5 +434,33 @@ void main() {
     expect(find.text('Play all (5 words & meanings)'), findsOneWidget);
     expect(find.text(daily.first.word), findsOneWidget);
     expect(find.text(daily.first.definition), findsOneWidget);
+  });
+
+  testWidgets('QuizScreen supports multiple-choice answering and voice playback controls', (tester) async {
+    final appState = AppState();
+    await appState.init();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: QuizScreen(appState: appState),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Interactive Quiz'), findsOneWidget);
+    expect(find.text('Auto-read questions & feedback'), findsOneWidget);
+
+    await tester.tap(find.text('Begin Quiz'));
+    await tester.pumpAndSettle();
+
+    final firstQ = LearningContent.quizQuestions.first;
+    expect(find.text(firstQ.prompt), findsOneWidget);
+    expect(find.text('Listen to question & choices'), findsOneWidget);
+
+    await tester.tap(find.text(firstQ.options[firstQ.correctIndex]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Correct!'), findsOneWidget);
+    expect(find.text('Hear explanation'), findsOneWidget);
   });
 }
