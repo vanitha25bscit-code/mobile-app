@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f38c67d] - 2026-12-31 13:01:56 IST
+
+- **Progression**: `985e3e5` --> `d99a00d` --> `f38c67d`
+- **Old Commit Hash**: `985e3e5`
+- **New Commit Hash**: `f38c67d`
+- **Timestamp (IST)**: `2026-12-31 13:01:56 IST`
+- **Commit Message**: `feat(streak): add daily practice reminder and learning streaks`
+
+### Progression Summary
+Added `longestStreakDays`, `activeDaysCount`, `streakFreezeAvailable`, `reminderEnabled`, `reminderHour`, and `reminderMinute` persistence to `LearnerProgress` (`lib/models/learner_profile.dart`).
+Enhanced `AppState` (`lib/providers/app_state.dart`) with 1-day streak freeze protection, 7-day freeze recharge, `Week Warrior` achievement, reminder setters (`setReminderEnabled`, `setReminderTime`), `isDailyGoalMetToday`, `isReminderDueNow`, and `formattedReminderTime`.
+Built `StreakReminderCard` (`lib/widgets/streak_reminder_card.dart`) and integrated it into `HomeScreen`, `ProfileScreen` (with `SwitchListTile` and `showTimePicker` reminder scheduler), and `ProgressDashboardScreen`.
+Added unit & widget tests in `test/widget_test.dart` and updated `README.md`; all 47 Dart files passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Three untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log`, `2026-12-31__11-00-00.log`, and `2026-12-31__12-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [985e3e5] - 2026-12-31 12:58:20 IST
 
 - **Progression**: `13510a5` --> `cf64d15` --> `985e3e5`
