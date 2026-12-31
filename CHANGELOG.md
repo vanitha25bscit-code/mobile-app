@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [71c439f] - 2026-12-31 12:35:40 IST
+
+- **Progression**: `09b3545` --> `cbf01d7` --> `71c439f`
+- **Old Commit Hash**: `09b3545`
+- **New Commit Hash**: `71c439f`
+- **Timestamp (IST)**: `2026-12-31 12:35:40 IST`
+- **Commit Message**: `feat(quiz): add AI voice playback and auto-read to multiple-choice quizzes`
+
+### Progression Summary
+Upgraded `QuizScreen` (`lib/screens/quiz_screen.dart`) with `TtsService` and `TtsControlBar` for full AI voice playback across multiple-choice quizzes.
+Added an **Auto-read questions & feedback** toggle on the setup screen (and mute/unmute button in the quiz AppBar), a **Listen to question & choices** player bar, per-option speaker buttons, a **Hear explanation** player bar on feedback cards, and a spoken **Listen to summary** bar on quiz completion.
+Added widget tests for `QuizScreen` multiple-choice answering & voice controls in `test/widget_test.dart` and updated `README.md`; all 38 Dart files passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Three untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log`, `2026-12-31__11-00-00.log`, and `2026-12-31__12-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [09b3545] - 2026-12-31 12:32:29 IST
 
 - **Progression**: `7787f40` --> `f3ba887` --> `09b3545`
