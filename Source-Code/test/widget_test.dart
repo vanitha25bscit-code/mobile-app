@@ -192,4 +192,44 @@ void main() {
       }
     }
   });
+
+  test('AppState completes daily speaking topics and unlocks Daily Speaker badge', () async {
+    final appState = AppState();
+    await appState.init();
+
+    final beg = LearningContent.speakingTopics
+        .where((t) => t.difficulty == CallDifficulty.beginner)
+        .first;
+    final adv = LearningContent.speakingTopics
+        .where((t) => t.difficulty == CallDifficulty.advanced)
+        .first;
+
+    final firstAward = await appState.completeSpeakingTopic(beg);
+    expect(firstAward, isTrue);
+    expect(appState.progress.totalXp, equals(beg.xpReward));
+
+    final repeatAward = await appState.completeSpeakingTopic(beg);
+    expect(repeatAward, isFalse);
+
+    await appState.completeSpeakingTopic(adv);
+    expect(appState.progress.completedSpeakingIds.length, equals(2));
+    final badge =
+        appState.achievements.firstWhere((a) => a.id == 'daily_speaker');
+    expect(badge.unlocked, isTrue);
+  });
+
+  test('Speaking topics cover Beginner, Intermediate, and Advanced with phrases & checks', () {
+    for (final diff in CallDifficulty.all) {
+      expect(
+        LearningContent.speakingTopics.any((t) => t.difficulty == diff),
+        isTrue,
+        reason: 'Missing speaking difficulty $diff',
+      );
+    }
+    for (final topic in LearningContent.speakingTopics) {
+      expect(topic.keyPhrases, isNotEmpty);
+      expect(topic.selfCheckPoints, isNotEmpty);
+      expect(topic.sampleResponse.trim(), isNotEmpty);
+    }
+  });
 }

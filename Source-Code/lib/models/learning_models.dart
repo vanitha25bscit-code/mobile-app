@@ -230,3 +230,47 @@ class PhoneScenario {
   final List<String> usefulPhrases;
   final List<CallExchange> exchanges;
 }
+
+class SpeakingPhrase {
+  const SpeakingPhrase({
+    required this.phrase,
+    required this.phonetic,
+    required this.focusTip,
+  });
+
+  final String phrase;
+  final String phonetic;
+  final String focusTip;
+}
+
+class SpeakingTopic {
+  const SpeakingTopic({
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.difficulty,
+    required this.cefr,
+    required this.situation,
+    required this.durationMinutes,
+    required this.xpReward,
+    required this.warmUpQuestion,
+    required this.keyPhrases,
+    required this.guidedPrompt,
+    required this.sampleResponse,
+    required this.selfCheckPoints,
+  });
+
+  final String id;
+  final String title;
+  final String subtitle;
+  final String difficulty;
+  final String cefr;
+  final String situation;
+  final int durationMinutes;
+  final int xpReward;
+  final String warmUpQuestion;
+  final List<SpeakingPhrase> keyPhrases;
+  final String guidedPrompt;
+  final String sampleResponse;
+  final List<String> selfCheckPoints;
+}

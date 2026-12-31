@@ -32,6 +32,8 @@ class ProfileScreen extends StatelessWidget {
         return Icons.military_tech_rounded;
       case 'phone':
         return Icons.phone_in_talk_rounded;
+      case 'mic':
+        return Icons.record_voice_over_rounded;
       default:
         return Icons.workspace_premium_rounded;
     }

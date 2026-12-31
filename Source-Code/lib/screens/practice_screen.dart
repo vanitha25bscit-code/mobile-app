@@ -9,6 +9,7 @@ import 'flashcards_screen.dart';
 import 'phone_practice_screen.dart';
 import 'quiz_screen.dart';
 import 'sentence_builder_screen.dart';
+import 'speaking_practice_screen.dart';
 
 class PracticeScreen extends StatelessWidget {
   const PracticeScreen({super.key, required this.appState});
@@ -125,6 +126,21 @@ class PracticeScreen extends StatelessWidget {
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => PhonePracticeScreen(appState: appState),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _PracticeTile(
+            icon: Icons.record_voice_over_rounded,
+            gradient: AppTheme.sunsetGradient,
+            color: AppTheme.accentCoral,
+            title: 'Daily Speaking Practice',
+            subtitle: 'Guided aloud phrases, timed speaking prompts & self-checks across 3 levels.',
+            metric: '${progress.completedSpeakingIds.length}/${LearningContent.speakingTopics.length} topics · 3 levels',
+            actionLabel: 'Start speaking',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => SpeakingPracticeScreen(appState: appState),
               ),
             ),
           ),

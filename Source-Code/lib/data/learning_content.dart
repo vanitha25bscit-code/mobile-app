@@ -1363,6 +1363,231 @@ abstract final class LearningContent {
     ),
   ];
 
+  static const List<SpeakingTopic> speakingTopics = <SpeakingTopic>[
+    SpeakingTopic(
+      id: 'speak_beg_morning',
+      title: 'Morning Routine & Habits',
+      subtitle: 'Talk smoothly about your daily schedule from waking up to work.',
+      difficulty: CallDifficulty.beginner,
+      cefr: 'A1–A2',
+      situation: 'Everyday Chat',
+      durationMinutes: 4,
+      xpReward: 25,
+      warmUpQuestion: 'What is the very first thing you do after waking up?',
+      keyPhrases: <SpeakingPhrase>[
+        SpeakingPhrase(
+          phrase: 'I usually wake up around seven.',
+          phonetic: '/aɪ ˈjuːʒuəli weɪk ʌp əˈraʊnd ˈsevən/',
+          focusTip: 'Link "wake up" smoothly as one flow: way-kup.',
+        ),
+        SpeakingPhrase(
+          phrase: 'After breakfast, I head out for class.',
+          phonetic: '/ˈɑːftə ˈbrekfəst aɪ hed aʊt fɔː klɑːs/',
+          focusTip: 'Stress the action words: breakfast, head out, class.',
+        ),
+        SpeakingPhrase(
+          phrase: 'In the evening, I like to unwind.',
+          phonetic: '/ɪn ði ˈiːvnɪŋ aɪ laɪk tuː ʌnˈwaɪnd/',
+          focusTip: 'Pronounce "the" as /ði/ before the vowel sound in "evening".',
+        ),
+      ],
+      guidedPrompt:
+          'Speak aloud for 30 seconds describing your typical weekday morning and one habit you enjoy.',
+      sampleResponse:
+          'I usually wake up around seven and drink a glass of water first. After a quick breakfast, I head out for work around eight-thirty. In the evening, I like to unwind by going for a short walk.',
+      selfCheckPoints: <String>[
+        'Read all 3 key phrases aloud clearly',
+        'Spoke in complete sentences without rushing',
+        'Used time expressions like "around" or "after"',
+      ],
+    ),
+    SpeakingTopic(
+      id: 'speak_beg_shopping',
+      title: 'Shopping & Asking for Help',
+      subtitle: 'Ask about sizes, colors, and prices politely in stores.',
+      difficulty: CallDifficulty.beginner,
+      cefr: 'A1–A2',
+      situation: 'Retail & Errands',
+      durationMinutes: 4,
+      xpReward: 25,
+      warmUpQuestion: 'Do you prefer shopping in person or online, and why?',
+      keyPhrases: <SpeakingPhrase>[
+        SpeakingPhrase(
+          phrase: 'Excuse me, do you have this in medium?',
+          phonetic: '/ɪkˈskjuːz miː duː juː hæv ðɪs ɪn ˈmiːdiəm/',
+          focusTip: 'Raise your pitch slightly at the end for a polite question.',
+        ),
+        SpeakingPhrase(
+          phrase: 'Where are the fitting rooms, please?',
+          phonetic: '/weər ɑː ðə ˈfɪtɪŋ ruːmz pliːz/',
+          focusTip: 'Keep "please" warm and clear at the end.',
+        ),
+        SpeakingPhrase(
+          phrase: 'I think I will take this one.',
+          phonetic: '/aɪ θɪŋk aɪ wɪl teɪk ðɪs wʌn/',
+          focusTip: 'Practice the soft "th" sound in "think" and "this".',
+        ),
+      ],
+      guidedPrompt:
+          'Imagine you are in a clothing store. Ask a staff member for a different size and ask where to pay.',
+      sampleResponse:
+          'Excuse me, do you have this jacket in medium? Thank you! Where are the fitting rooms, please? It fits great — I think I will take this one.',
+      selfCheckPoints: <String>[
+        'Practiced polite question intonation',
+        'Used "Excuse me" and "please" naturally',
+        'Spoke clearly at a steady pace',
+      ],
+    ),
+    SpeakingTopic(
+      id: 'speak_int_weekend',
+      title: 'Weekend Plans & Suggestions',
+      subtitle: 'Propose activities, compare ideas, and agree on a plan.',
+      difficulty: CallDifficulty.intermediate,
+      cefr: 'B1–B2',
+      situation: 'Social Planning',
+      durationMinutes: 5,
+      xpReward: 35,
+      warmUpQuestion: 'What makes a weekend feel truly refreshing for you?',
+      keyPhrases: <SpeakingPhrase>[
+        SpeakingPhrase(
+          phrase: 'How about checking out that new café?',
+          phonetic: '/haʊ əˈbaʊt ˈtʃekɪŋ aʊt ðæt njuː kæˈfeɪ/',
+          focusTip: 'Link "checking out" smoothly without pausing between words.',
+        ),
+        SpeakingPhrase(
+          phrase: 'Either Saturday morning or Sunday works.',
+          phonetic: '/ˈaɪðə ˈsætədeɪ ˈmɔːnɪŋ ɔː ˈsʌndeɪ wɜːks/',
+          focusTip: 'Emphasize "Saturday" and "Sunday" to contrast options.',
+        ),
+        SpeakingPhrase(
+          phrase: 'Count me in — that sounds relaxing!',
+          phonetic: '/kaʊnt miː ɪn ðæt saʊndz rɪˈlæksɪŋ/',
+          focusTip: 'Show enthusiasm by lifting your tone on "Count me in".',
+        ),
+      ],
+      guidedPrompt:
+          'Invite a friend to spend Saturday together. Suggest two options and explain why one sounds better.',
+      sampleResponse:
+          'How about checking out that new riverside café on Saturday morning? If the weather stays sunny, we could walk through the park afterward. Either morning or early afternoon works for me!',
+      selfCheckPoints: <String>[
+        'Suggested at least two clear options',
+        'Connected ideas using "if" or "afterward"',
+        'Maintained natural conversational energy',
+      ],
+    ),
+    SpeakingTopic(
+      id: 'speak_int_work',
+      title: 'Explaining Your Work or Study',
+      subtitle: 'Summarize what you do and a current project in plain English.',
+      difficulty: CallDifficulty.intermediate,
+      cefr: 'B1–B2',
+      situation: 'Networking & Standups',
+      durationMinutes: 6,
+      xpReward: 35,
+      warmUpQuestion: 'What is one skill you are proud of building this year?',
+      keyPhrases: <SpeakingPhrase>[
+        SpeakingPhrase(
+          phrase: 'Right now, I am focusing on mobile design.',
+          phonetic: '/raɪt naʊ aɪ æm ˈfəʊkəsɪŋ ɒn ˈməʊbaɪl dɪˈzaɪn/',
+          focusTip: 'Pause briefly after "Right now" to grab attention.',
+        ),
+        SpeakingPhrase(
+          phrase: 'The main goal is to simplify onboarding.',
+          phonetic: '/ðə meɪn ɡəʊl ɪz tə ˈsɪmplɪfaɪ ˈɒnbɔːdɪŋ/',
+          focusTip: 'Keep "is to" light so "main goal" and "simplify" stand out.',
+        ),
+        SpeakingPhrase(
+          phrase: 'What I enjoy most is solving real problems.',
+          phonetic: '/wɒt aɪ ɪnˈdʒɔɪ məʊst ɪz ˈsɒlvɪŋ rɪəl ˈprɒbləmz/',
+          focusTip: 'Use a cleft opener ("What I enjoy most...") for polish.',
+        ),
+      ],
+      guidedPrompt:
+          'Introduce your current role or studies in 30–45 seconds as if meeting someone at a tech or campus event.',
+      sampleResponse:
+          'Right now, I am focusing on building user-friendly mobile apps. The main goal of my latest project is to make daily English practice effortless. What I enjoy most is turning complex ideas into simple screens.',
+      selfCheckPoints: <String>[
+        'Explained your role without heavy jargon',
+        'Highlighted one concrete goal or project',
+        'Ended with a clear, confident statement',
+      ],
+    ),
+    SpeakingTopic(
+      id: 'speak_adv_story',
+      title: 'Storytelling with Nuance',
+      subtitle: 'Share a turning point using vivid pacing and contrast.',
+      difficulty: CallDifficulty.advanced,
+      cefr: 'C1',
+      situation: 'Presentations & Panels',
+      durationMinutes: 7,
+      xpReward: 50,
+      warmUpQuestion: 'What unexpected challenge taught you a lasting lesson?',
+      keyPhrases: <SpeakingPhrase>[
+        SpeakingPhrase(
+          phrase: 'At first glance, the setback felt overwhelming.',
+          phonetic: '/æt fɜːst ɡlɑːns ðə ˈsetbæk felt ˌəʊvəˈwelmɪŋ/',
+          focusTip: 'Slow down slightly on "overwhelming" for dramatic weight.',
+        ),
+        SpeakingPhrase(
+          phrase: 'Looking back, that detour changed everything.',
+          phonetic: '/ˈlʊkɪŋ bæk ðæt ˈdiːtʊə tʃeɪndʒd ˈevriθɪŋ/',
+          focusTip: 'Pause half a beat after "Looking back" before the punchline.',
+        ),
+        SpeakingPhrase(
+          phrase: 'It taught me to value clarity over speed.',
+          phonetic: '/ɪt tɔːt miː tə ˈvæljuː ˈklærəti ˈəʊvə spiːd/',
+          focusTip: 'Contrast "clarity" and "speed" with crisp stress.',
+        ),
+      ],
+      guidedPrompt:
+          'Tell a short 45-second story about a mistake or surprise that led to a better outcome.',
+      sampleResponse:
+          'At first glance, missing our original launch window felt like a major setback. However, that extra week let us test with real learners and fix three confusing screens. Looking back, that detour taught me to value clarity over speed.',
+      selfCheckPoints: <String>[
+        'Used pacing and pauses for emphasis',
+        'Included a clear contrast ("However" / "Looking back")',
+        'Closed with a memorable takeaway',
+      ],
+    ),
+    SpeakingTopic(
+      id: 'speak_adv_pitch',
+      title: 'Persuasive 60-Second Pitch',
+      subtitle: 'Present a bold recommendation and address a trade-off cleanly.',
+      difficulty: CallDifficulty.advanced,
+      cefr: 'C1',
+      situation: 'Leadership & Demos',
+      durationMinutes: 7,
+      xpReward: 50,
+      warmUpQuestion: 'How do you convince skeptics when proposing a new idea?',
+      keyPhrases: <SpeakingPhrase>[
+        SpeakingPhrase(
+          phrase: 'To put it concisely, retention drives growth.',
+          phonetic: '/tə pʊt ɪt kənˈsaɪsli rɪˈtenʃən draɪvz ɡrəʊθ/',
+          focusTip: 'Deliver "retention drives growth" with firm downward intonation.',
+        ),
+        SpeakingPhrase(
+          phrase: 'While the upfront effort is real, the payoff compounds.',
+          phonetic: '/waɪl ði ˈʌpfrʌnt ˈefət ɪz rɪəl ðə ˈpeɪɒf kəmˈpaʊndz/',
+          focusTip: 'Acknowledge the cost calmly before highlighting the upside.',
+        ),
+        SpeakingPhrase(
+          phrase: 'I recommend piloting this for two weeks.',
+          phonetic: '/aɪ ˌrekəˈmend ˈpaɪlətɪŋ ðɪs fɔː tuː wiːks/',
+          focusTip: 'End with a crisp, actionable next step.',
+        ),
+      ],
+      guidedPrompt:
+          'Pitch an improvement you want to see at work, school, or in your community, including one trade-off and a next step.',
+      sampleResponse:
+          'To put it concisely, short daily speaking habits outperform weekend cramming. While building a daily streak takes discipline at first, the confidence payoff compounds every week. I recommend piloting a 5-minute daily speaking routine for fourteen days.',
+      selfCheckPoints: <String>[
+        'Stated the core thesis in the first sentence',
+        'Addressed a trade-off fairly using "While..."',
+        'Proposed a specific, measurable next step',
+      ],
+    ),
+  ];
+
   static VocabWord wordOfTheDay() {
     final now = DateTime.now();
     final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;

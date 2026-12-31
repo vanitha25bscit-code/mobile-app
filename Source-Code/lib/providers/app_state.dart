@@ -278,6 +278,17 @@ class AppState extends ChangeNotifier {
     return !alreadyDone;
   }
 
+  Future<bool> completeSpeakingTopic(SpeakingTopic topic) async {
+    final alreadyDone = _progress.completedSpeakingIds.contains(topic.id);
+    final nextSet = Set<String>.from(_progress.completedSpeakingIds)..add(topic.id);
+    _progress = _progress.copyWith(completedSpeakingIds: nextSet);
+    if (!alreadyDone) {
+      _awardXp(topic.xpReward);
+    }
+    await _persist();
+    return !alreadyDone;
+  }
+
   Future<void> resetProgress() async {
     final keptName = _progress.learnerName;
     final keptEmail = _progress.userEmail;
@@ -395,6 +406,13 @@ class AppState extends ChangeNotifier {
           description: 'Complete 2 telephone practice calls.',
           iconName: 'phone',
           unlocked: _progress.completedCallIds.length >= 2,
+        ),
+        Achievement(
+          id: 'daily_speaker',
+          title: 'Daily Speaker',
+          description: 'Complete 2 daily speaking sessions.',
+          iconName: 'mic',
+          unlocked: _progress.completedSpeakingIds.length >= 2,
         ),
       ];
 }

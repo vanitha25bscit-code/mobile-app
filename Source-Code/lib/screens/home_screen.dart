@@ -23,6 +23,7 @@ class HomeScreen extends StatelessWidget {
     required this.onOpenFlashcards,
     required this.onOpenSentenceBuilder,
     required this.onOpenPhonePractice,
+    required this.onOpenSpeakingPractice,
   });
 
   final AppState appState;
@@ -32,6 +33,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenFlashcards;
   final VoidCallback onOpenSentenceBuilder;
   final ValueChanged<String> onOpenPhonePractice;
+  final ValueChanged<String> onOpenSpeakingPractice;
 
   String _greeting() {
     final hour = DateTime.now().hour;
@@ -357,6 +359,65 @@ class HomeScreen extends StatelessWidget {
                         avatar: const Icon(Icons.call_rounded, size: 16),
                         label: Text(diff),
                         onPressed: () => onOpenPhonePractice(diff),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 22),
+          SectionHeader(
+            title: 'Daily Speaking Practice',
+            actionLabel: 'All topics',
+            onAction: () => onOpenSpeakingPractice('All'),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const IconBadge(
+                        icon: Icons.record_voice_over_rounded,
+                        gradient: AppTheme.sunsetGradient,
+                        size: 46,
+                        iconSize: 23,
+                        radius: 14,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Daily Speaking Habit',
+                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${progress.completedSpeakingIds.length}/${LearningContent.speakingTopics.length} topics completed',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: CallDifficulty.all.map((diff) {
+                      return ActionChip(
+                        avatar: const Icon(Icons.mic_rounded, size: 16),
+                        label: Text(diff),
+                        onPressed: () => onOpenSpeakingPractice(diff),
                       );
                     }).toList(),
                   ),
