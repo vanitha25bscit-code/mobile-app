@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [69ba875] - 2026-12-31 11:32:21 IST
+
+- **Progression**: `4506f2e` --> `63bba45` --> `69ba875`
+- **Old Commit Hash**: `4506f2e`
+- **New Commit Hash**: `69ba875`
+- **Timestamp (IST)**: `2026-12-31 11:32:21 IST`
+- **Commit Message**: `feat(auth): add Login and Sign Up pages with email and password`
+
+### Progression Summary
+Added `AuthScreen` with a responsive Material 3 Login and Sign Up card, animated Sign In / Create Account mode switcher, inline email/password validation, visibility toggles, password strength indicator, Forgot Password reset sheet, theme toggle, and Continue as Guest option.
+Implemented offline-first `AuthService` with per-user salted pure-Dart SHA-256 hashing stored in `shared_preferences` (no extra dependencies or plaintext passwords).
+Wired `AppState` and `CalloraLangApp` with an auth gate, cold-start splash view, Profile email/guest label, and Sign Out confirmation dialog preserving learning progress.
+Updated `test/widget_test.dart` and `README.md`; all 24 Dart files and SHA-256 FIPS 180-4 test vectors passed Python verification (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Two untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log` and `2026-12-31__11-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [4506f2e] - 2026-12-31 11:13:04 IST
 
 - **Progression**: `7201e31` --> `aa970f5` --> `4506f2e`
