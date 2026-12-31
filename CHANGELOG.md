@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [09b3545] - 2026-12-31 12:32:29 IST
+
+- **Progression**: `7787f40` --> `f3ba887` --> `09b3545`
+- **Old Commit Hash**: `7787f40`
+- **New Commit Hash**: `09b3545`
+- **Timestamp (IST)**: `2026-12-31 12:32:29 IST`
+- **Commit Message**: `feat(vocab): add daily English vocabulary section with meanings and voice playback`
+
+### Progression Summary
+Added `LearningContent.dailyVocabularySet(count: 5)` to rotate a 5-word Daily English Vocabulary set each day offline.
+Built `DailyVocabScreen` (`lib/screens/daily_vocab_screen.dart`) with a gradient progress header, "Play all" `TtsControlBar`, category/saved filter chips, word meanings, IPA phonetics, examples, synonyms, per-word voice playback (`Play / Pause / Stop`), and Save / Learn (+10 XP) actions.
+Integrated `Daily English Vocabulary` into `HomeScreen`, `PracticeScreen`, `VocabularyScreen` ("Today's 5" shortcut), and `app.dart`.
+Updated `test/widget_test.dart` and `README.md`; all 38 Dart files passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Three untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log`, `2026-12-31__11-00-00.log`, and `2026-12-31__12-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [7787f40] - 2026-12-31 12:30:33 IST
 
 - **Progression**: `4df5c15` --> `dbfe664` --> `7787f40`
