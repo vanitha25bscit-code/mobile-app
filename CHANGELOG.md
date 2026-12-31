@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [fafd9cc] - 2026-12-31 12:45:06 IST
+
+- **Progression**: `579da1e` --> `7753b34` --> `fafd9cc`
+- **Old Commit Hash**: `579da1e`
+- **New Commit Hash**: `fafd9cc`
+- **Timestamp (IST)**: `2026-12-31 12:45:06 IST`
+- **Commit Message**: `feat(audio): add audio recording with record, stop, playback, and delete`
+
+### Progression Summary
+Added `record: ^5.2.0` and `audioplayers: ^6.1.0` to `pubspec.yaml` and created `AudioRecordingService` (`lib/services/audio_recording_service.dart`) with cross-platform conditional temp-file helpers (`temp_path.dart`, `temp_path_io.dart`, `temp_path_stub.dart`) for Android & Web.
+Built `AudioRecorderCard` (`lib/widgets/audio_recorder_card.dart`) with **Record**, **Stop**, **Playback (Play / Pause / Stop)**, **Delete**, live `MM:SS` recording timer, and multi-take management.
+Integrated `AudioRecorderCard` into `SpeakingSessionScreen`, `PronunciationScreen`, and a **Voice Recorder Studio** sheet in `PracticeScreen`.
+Added widget tests in `test/widget_test.dart` and updated `README.md`; all 44 Dart files passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Three untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log`, `2026-12-31__11-00-00.log`, and `2026-12-31__12-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [579da1e] - 2026-12-31 12:43:11 IST
 
 - **Progression**: `71c439f` --> `a7ed2ad` --> `579da1e`
