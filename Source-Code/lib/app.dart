@@ -9,6 +9,7 @@ import 'screens/learn_screen.dart';
 import 'screens/phone_practice_screen.dart';
 import 'screens/practice_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/progress_dashboard_screen.dart';
 import 'screens/pronunciation_screen.dart';
 import 'screens/quiz_screen.dart';
 import 'screens/sentence_builder_screen.dart';
@@ -134,6 +135,13 @@ class _CalloraLangAppState extends State<CalloraLangApp> {
                               MaterialPageRoute<void>(
                                 builder: (_) =>
                                     DailyVocabScreen(appState: _appState),
+                              ),
+                            ),
+                            onOpenProgressDashboard: () =>
+                                Navigator.of(navContext).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => ProgressDashboardScreen(
+                                    appState: _appState),
                               ),
                             ),
                           ),

@@ -8,6 +8,7 @@ import 'package:calloralang/models/learning_models.dart';
 import 'package:calloralang/providers/app_state.dart';
 import 'package:calloralang/screens/ai_phone_roleplay_screen.dart';
 import 'package:calloralang/screens/daily_vocab_screen.dart';
+import 'package:calloralang/screens/progress_dashboard_screen.dart';
 import 'package:calloralang/screens/quiz_screen.dart';
 import 'package:calloralang/services/ai_voice_coach.dart';
 import 'package:calloralang/services/audio_recording_service.dart';
@@ -565,5 +566,29 @@ void main() {
     await tester.pump();
     expect(find.text('Ready to record'), findsOneWidget);
     expect(recorder.hasRecording, isFalse);
+  });
+
+  testWidgets('ProgressDashboardScreen displays performance metrics and learning history', (tester) async {
+    final appState = AppState();
+    await appState.init();
+
+    await appState.completeLesson(LearningContent.lessons.first);
+    await appState.recordQuizResult(score: 4, total: 5);
+
+    expect(appState.progress.learningHistory.length, equals(2));
+    expect(appState.overallMasteryRatio, greaterThan(0));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProgressDashboardScreen(appState: appState),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Progress Dashboard'), findsOneWidget);
+    expect(find.text('Skill Breakdown'), findsOneWidget);
+    expect(find.text('7-Day XP Performance'), findsOneWidget);
+    expect(find.text('Learning History (2)'), findsOneWidget);
+    expect(find.text('Fluency Quiz (4/5)'), findsOneWidget);
   });
 }

@@ -27,6 +27,7 @@ class HomeScreen extends StatelessWidget {
     required this.onOpenVoiceChat,
     required this.onOpenPronunciation,
     required this.onOpenDailyVocab,
+    required this.onOpenProgressDashboard,
   });
 
   final AppState appState;
@@ -40,6 +41,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenVoiceChat;
   final VoidCallback onOpenPronunciation;
   final VoidCallback onOpenDailyVocab;
+  final VoidCallback onOpenProgressDashboard;
 
   String _greeting() {
     final hour = DateTime.now().hour;
@@ -748,8 +750,8 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 22),
           SectionHeader(
             title: 'Weekly Momentum',
-            actionLabel: 'Full stats',
-            onAction: () => onNavigateTab(4),
+            actionLabel: 'Dashboard',
+            onAction: onOpenProgressDashboard,
           ),
           const SizedBox(height: 8),
           Card(

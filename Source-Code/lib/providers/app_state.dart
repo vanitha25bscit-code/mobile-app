@@ -91,6 +91,29 @@ class AppState extends ChangeNotifier {
     await _store.save(_progress);
   }
 
+  void _appendHistory({
+    required String title,
+    required String category,
+    required String detail,
+    required int xpEarned,
+    int? scorePercent,
+  }) {
+    final entry = LearningHistoryEntry(
+      id: 'hist_${DateTime.now().microsecondsSinceEpoch}',
+      title: title,
+      category: category,
+      detail: detail,
+      xpEarned: xpEarned,
+      scorePercent: scorePercent,
+      timestampIso: DateTime.now().toIso8601String(),
+    );
+    final next = <LearningHistoryEntry>[entry, ..._progress.learningHistory];
+    if (next.length > 50) {
+      next.removeRange(50, next.length);
+    }
+    _progress = _progress.copyWith(learningHistory: next);
+  }
+
   Future<void> setThemeMode(ThemeMode mode) async {
     _progress = _progress.copyWith(themeMode: mode);
     await _persist();
@@ -212,6 +235,12 @@ class AppState extends ChangeNotifier {
     if (!alreadyDone) {
       _awardXp(lesson.xpReward);
     }
+    _appendHistory(
+      title: lesson.title,
+      category: 'Lesson',
+      detail: '${lesson.level} · ${lesson.category}',
+      xpEarned: alreadyDone ? 0 : lesson.xpReward,
+    );
     await _persist();
     return !alreadyDone;
   }
@@ -238,6 +267,15 @@ class AppState extends ChangeNotifier {
     _progress = _progress.copyWith(masteredWordIds: nextSet);
     if (mastered && !wasMastered) {
       _awardXp(10);
+      final wordMatch =
+          LearningContent.vocabulary.where((w) => w.id == wordId);
+      final wordTitle = wordMatch.isNotEmpty ? wordMatch.first.word : wordId;
+      _appendHistory(
+        title: wordTitle,
+        category: 'Vocabulary',
+        detail: 'Marked word mastered',
+        xpEarned: 10,
+      );
     }
     await _persist();
   }
@@ -253,6 +291,13 @@ class AppState extends ChangeNotifier {
       bestQuizScore: percent > _progress.bestQuizScore ? percent : _progress.bestQuizScore,
     );
     _awardXp(xpEarned);
+    _appendHistory(
+      title: 'Fluency Quiz ($score/$total)',
+      category: 'Quiz',
+      detail: '$percent% score',
+      xpEarned: xpEarned,
+      scorePercent: percent,
+    );
     await _persist();
   }
 
@@ -263,6 +308,12 @@ class AppState extends ChangeNotifier {
     if (!alreadyDone) {
       _awardXp(15);
     }
+    _appendHistory(
+      title: 'Sentence Builder',
+      category: 'Sentence',
+      detail: 'Solved syntax challenge',
+      xpEarned: alreadyDone ? 0 : 15,
+    );
     await _persist();
     return !alreadyDone;
   }
@@ -274,6 +325,12 @@ class AppState extends ChangeNotifier {
     if (!alreadyDone) {
       _awardXp(scenario.xpReward);
     }
+    _appendHistory(
+      title: scenario.title,
+      category: 'Phone Call',
+      detail: '${scenario.category} · ${scenario.difficulty}',
+      xpEarned: alreadyDone ? 0 : scenario.xpReward,
+    );
     await _persist();
     return !alreadyDone;
   }
@@ -285,6 +342,12 @@ class AppState extends ChangeNotifier {
     if (!alreadyDone) {
       _awardXp(topic.xpReward);
     }
+    _appendHistory(
+      title: topic.title,
+      category: 'Speaking',
+      detail: '${topic.difficulty} · ${topic.cefr}',
+      xpEarned: alreadyDone ? 0 : topic.xpReward,
+    );
     await _persist();
     return !alreadyDone;
   }
@@ -295,6 +358,12 @@ class AppState extends ChangeNotifier {
       completedVoiceSessions: _progress.completedVoiceSessions + 1,
     );
     _awardXp(xp);
+    _appendHistory(
+      title: 'AI Voice Conversation',
+      category: 'Voice Chat',
+      detail: '$userTurns spoken turns',
+      xpEarned: xp,
+    );
     await _persist();
   }
 
@@ -324,6 +393,13 @@ class AppState extends ChangeNotifier {
     if (earnedNew) {
       _awardXp(drill.xpReward);
     }
+    _appendHistory(
+      title: drill.title,
+      category: 'Pronunciation',
+      detail: '$accuracyPercent% clarity · ${drill.difficulty}',
+      xpEarned: earnedNew ? drill.xpReward : 0,
+      scorePercent: accuracyPercent,
+    );
     await _persist();
     return earnedNew;
   }
@@ -369,6 +445,30 @@ class AppState extends ChangeNotifier {
     final total = LearningContent.lessons.length;
     if (total == 0) return 0;
     return (_progress.completedLessonIds.length / total).clamp(0.0, 1.0);
+  }
+
+  int get averagePronunciationScore {
+    final scores = _progress.bestPronunciationScores.values;
+    if (scores.isEmpty) return 0;
+    final sum = scores.fold<int>(0, (a, b) => a + b);
+    return (sum / scores.length).round();
+  }
+
+  double get overallMasteryRatio {
+    final completed = _progress.completedLessonIds.length +
+        _progress.completedSpeakingIds.length +
+        _progress.completedCallIds.length +
+        _progress.completedPronunciationIds.length +
+        _progress.masteredWordIds.length +
+        _progress.completedSentenceIds.length;
+    final total = LearningContent.lessons.length +
+        LearningContent.speakingTopics.length +
+        LearningContent.phoneScenarios.length +
+        LearningContent.pronunciationDrills.length +
+        LearningContent.vocabulary.length +
+        LearningContent.sentenceChallenges.length;
+    if (total == 0) return 0;
+    return (completed / total).clamp(0.0, 1.0);
   }
 
   List<MapEntry<String, int>> get lastSevenDaysXp {

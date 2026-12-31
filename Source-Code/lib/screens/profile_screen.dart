@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import '../widgets/gradient_card.dart';
 import '../widgets/section_header.dart';
 import '../widgets/xp_chart.dart';
+import 'progress_dashboard_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.appState});
@@ -270,7 +271,15 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const SectionHeader(title: 'Weekly Activity'),
+          SectionHeader(
+            title: 'Weekly Activity',
+            actionLabel: 'Full dashboard',
+            onAction: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ProgressDashboardScreen(appState: appState),
+              ),
+            ),
+          ),
           const SizedBox(height: 8),
           Card(
             child: Padding(

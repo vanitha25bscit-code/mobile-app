@@ -30,6 +30,7 @@
   - **Sentence Builder:** 10 word-order challenges with hints, instant checking, and grammar notes.
 - **Daily English Vocabulary:** Dedicated `Daily Vocabulary` section with a rotating 5-word daily set, clear meanings, IPA phonetics, example sentences, synonyms, "Play All" & per-word AI voice playback (`Play / Pause / Stop`), and bookmark/mastery tracking.
 - **Searchable Dictionary:** 24 high-value words and idioms filterable by category (`Daily`, `Business`, `Academic`, `Idioms`, `Saved`) with full detail bottom sheets and bookmarking.
+- **Progress Dashboard & Analytics:** Dedicated `ProgressDashboardScreen` displaying overall mastery ring, total XP, best quiz & average pronunciation clarity scores, 6-skill progress breakdown, 7-day XP chart, and a filterable **Learning History** timeline across all activities.
 - **Profile & Analytics:** Editable learner name, 7-day XP activity chart, Light / Dark / Auto theme switcher, target CEFR level, daily XP goal slider, 8 unlockable achievement badges, and safe progress reset.
 
 ## Project Structure

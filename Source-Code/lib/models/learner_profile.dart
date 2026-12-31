@@ -1,5 +1,47 @@
 import 'package:material_ui/material_ui.dart';
 
+class LearningHistoryEntry {
+  const LearningHistoryEntry({
+    required this.id,
+    required this.title,
+    required this.category,
+    required this.detail,
+    required this.xpEarned,
+    required this.timestampIso,
+    this.scorePercent,
+  });
+
+  final String id;
+  final String title;
+  final String category;
+  final String detail;
+  final int xpEarned;
+  final String timestampIso;
+  final int? scorePercent;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'id': id,
+        'title': title,
+        'category': category,
+        'detail': detail,
+        'xpEarned': xpEarned,
+        'timestampIso': timestampIso,
+        if (scorePercent != null) 'scorePercent': scorePercent,
+      };
+
+  factory LearningHistoryEntry.fromJson(Map<String, dynamic> json) {
+    return LearningHistoryEntry(
+      id: json['id'] as String? ?? '',
+      title: json['title'] as String? ?? 'Activity',
+      category: json['category'] as String? ?? 'General',
+      detail: json['detail'] as String? ?? '',
+      xpEarned: (json['xpEarned'] as num?)?.toInt() ?? 0,
+      timestampIso: json['timestampIso'] as String? ?? '',
+      scorePercent: (json['scorePercent'] as num?)?.toInt(),
+    );
+  }
+}
+
 /// Persisted learner profile and progress snapshot for CalloraLang.
 class LearnerProgress {
   const LearnerProgress({
@@ -24,6 +66,7 @@ class LearnerProgress {
     this.completedPronunciationIds = const <String>{},
     this.bestPronunciationScores = const <String, int>{},
     this.completedVoiceSessions = 0,
+    this.learningHistory = const <LearningHistoryEntry>[],
     this.quizzesCompleted = 0,
     this.bestQuizScore = 0,
     this.lastLessonId = '',
@@ -50,6 +93,7 @@ class LearnerProgress {
   final Set<String> completedPronunciationIds;
   final Map<String, int> bestPronunciationScores;
   final int completedVoiceSessions;
+  final List<LearningHistoryEntry> learningHistory;
   final int quizzesCompleted;
   final int bestQuizScore;
   final String lastLessonId;
@@ -76,6 +120,7 @@ class LearnerProgress {
     Set<String>? completedPronunciationIds,
     Map<String, int>? bestPronunciationScores,
     int? completedVoiceSessions,
+    List<LearningHistoryEntry>? learningHistory,
     int? quizzesCompleted,
     int? bestQuizScore,
     String? lastLessonId,
@@ -88,6 +133,16 @@ class LearnerProgress {
           parsedPronScores[key] = value.toInt();
         }
       });
+    }
+
+    final rawHistory = json['learningHistory'];
+    final parsedHistory = <LearningHistoryEntry>[];
+    if (rawHistory is List) {
+      for (final item in rawHistory) {
+        if (item is Map<String, dynamic>) {
+          parsedHistory.add(LearningHistoryEntry.fromJson(item));
+        }
+      }
     }
 
     return LearnerProgress(
@@ -114,6 +169,7 @@ class LearnerProgress {
       bestPronunciationScores:
           bestPronunciationScores ?? this.bestPronunciationScores,
       completedVoiceSessions: completedVoiceSessions ?? this.completedVoiceSessions,
+      learningHistory: learningHistory ?? this.learningHistory,
       quizzesCompleted: quizzesCompleted ?? this.quizzesCompleted,
       bestQuizScore: bestQuizScore ?? this.bestQuizScore,
       lastLessonId: lastLessonId ?? this.lastLessonId,
@@ -142,6 +198,7 @@ class LearnerProgress {
         'completedPronunciationIds': completedPronunciationIds.toList(),
         'bestPronunciationScores': bestPronunciationScores,
         'completedVoiceSessions': completedVoiceSessions,
+        'learningHistory': learningHistory.map((e) => e.toJson()).toList(),
         'quizzesCompleted': quizzesCompleted,
         'bestQuizScore': bestQuizScore,
         'lastLessonId': lastLessonId,
@@ -182,6 +239,16 @@ class LearnerProgress {
       });
     }
 
+    final rawHistory = json['learningHistory'];
+    final parsedHistory = <LearningHistoryEntry>[];
+    if (rawHistory is List) {
+      for (final item in rawHistory) {
+        if (item is Map<String, dynamic>) {
+          parsedHistory.add(LearningHistoryEntry.fromJson(item));
+        }
+      }
+    }
+
     return LearnerProgress(
       learnerName: (json['learnerName'] as String?)?.trim().isNotEmpty == true
           ? json['learnerName'] as String
@@ -206,6 +273,7 @@ class LearnerProgress {
       completedPronunciationIds: readSet('completedPronunciationIds'),
       bestPronunciationScores: parsedPronScores,
       completedVoiceSessions: (json['completedVoiceSessions'] as num?)?.toInt() ?? 0,
+      learningHistory: parsedHistory,
       quizzesCompleted: (json['quizzesCompleted'] as num?)?.toInt() ?? 0,
       bestQuizScore: (json['bestQuizScore'] as num?)?.toInt() ?? 0,
       lastLessonId: json['lastLessonId'] as String? ?? '',
