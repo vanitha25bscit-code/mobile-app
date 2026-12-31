@@ -715,4 +715,32 @@ void main() {
     );
     expect(unknown, isA<MaterialPageRoute<void>>());
   });
+
+  testWidgets('Bottom navigation tabs, theme toggle, and Profile menus respond cleanly', (tester) async {
+    final appState = AppState();
+    await appState.init();
+    await appState.continueAsGuest();
+
+    await tester.pumpWidget(CalloraLangApp(appState: appState));
+    await tester.pumpAndSettle();
+
+    // Switch through all 5 bottom navigation destinations
+    for (final label in <String>['Learn', 'Practice', 'Dictionary', 'Profile', 'Home']) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    // Open Profile and verify interactive menu controls exist
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Auto'), findsOneWidget);
+    expect(find.text('Light'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
+    expect(find.text('Edit Profile & Account Settings'), findsOneWidget);
+    expect(find.text('Saved Bookmarks (0)'), findsOneWidget);
+
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(appState.themeMode, equals(ThemeMode.dark));
+  });
 }
