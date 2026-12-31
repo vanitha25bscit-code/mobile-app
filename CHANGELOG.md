@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [579da1e] - 2026-12-31 12:43:11 IST
+
+- **Progression**: `71c439f` --> `a7ed2ad` --> `579da1e`
+- **Old Commit Hash**: `71c439f`
+- **New Commit Hash**: `579da1e`
+- **Timestamp (IST)**: `2026-12-31 12:43:11 IST`
+- **Commit Message**: `feat(roleplay): add realistic AI telephone role-play conversations`
+
+### Progression Summary
+Added `AiPhoneResponder` and `AiPhoneTurnReply` (`lib/services/ai_voice_coach.dart`) to power realistic multi-turn telephone role-plays across all 9 Personal, Educational, and Professional scenarios with etiquette coaching tips, contextual hints, and natural call closings.
+Built `AiPhoneRoleplayScreen` (`lib/screens/ai_phone_roleplay_screen.dart`) featuring a live call timer, auto-spoken caller voice (`TtsControlBar`), real-time STT microphone with pause/sentence handling, typed fallback, live transcript bubbles, and a call wrap-up scorecard.
+Added a `Live AI Role-Play` vs `Guided Call` mode switcher to `PhonePracticeScreen` and updated `PracticeScreen`.
+Added unit and widget tests in `test/widget_test.dart` and updated `README.md`; all 39 Dart files passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Three untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log`, `2026-12-31__11-00-00.log`, and `2026-12-31__12-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [71c439f] - 2026-12-31 12:35:40 IST
 
 - **Progression**: `09b3545` --> `cbf01d7` --> `71c439f`
