@@ -16,9 +16,11 @@ class AppState extends ChangeNotifier {
   final AuthService _authService;
   LearnerProgress _progress = const LearnerProgress();
   bool _loaded = false;
+  String _selectedLearnCategory = 'All';
 
   LearnerProgress get progress => _progress;
   bool get isLoaded => _loaded;
+  String get selectedLearnCategory => _selectedLearnCategory;
   ThemeMode get themeMode => _progress.themeMode;
   bool get isAuthenticated => _progress.isAuthenticated;
   bool get isGuest => _progress.isGuest;
@@ -109,6 +111,12 @@ class AppState extends ChangeNotifier {
   Future<void> setDailyXpGoal(int goal) async {
     _progress = _progress.copyWith(dailyXpGoal: goal.clamp(20, 200));
     await _persist();
+  }
+
+  void setLearnCategory(String category) {
+    if (_selectedLearnCategory == category) return;
+    _selectedLearnCategory = category;
+    notifyListeners();
   }
 
   Future<AuthResult> signUp({

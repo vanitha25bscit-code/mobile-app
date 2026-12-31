@@ -45,11 +45,16 @@ void main() {
     expect(find.text('Practice'), findsOneWidget);
     expect(find.text('Dictionary'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
-    expect(find.text('Quick Practice'), findsOneWidget);
+    expect(find.text('Learning Categories'), findsOneWidget);
+    expect(find.text('Speaking & Daily'), findsOneWidget);
+    expect(find.text('Business English'), findsOneWidget);
+    expect(find.text("Today's Goals"), findsOneWidget);
 
-    await tester.tap(find.text('Learn'));
+    await tester.ensureVisible(find.text('Business English'));
+    await tester.tap(find.text('Business English'));
     await tester.pumpAndSettle();
     expect(find.text('Learning Path'), findsOneWidget);
+    expect(appState.selectedLearnCategory, equals('Business'));
 
     await tester.tap(find.text('Practice'));
     await tester.pumpAndSettle();

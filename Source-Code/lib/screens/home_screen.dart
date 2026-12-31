@@ -3,9 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../data/learning_content.dart';
 import '../models/learning_models.dart';
 import '../providers/app_state.dart';
+import '../theme/app_theme.dart';
+import '../widgets/category_card.dart';
 import '../widgets/progress_ring.dart';
 import '../widgets/section_header.dart';
 import '../widgets/stat_pill.dart';
+import '../widgets/xp_chart.dart';
 import 'lesson_detail_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -13,6 +16,7 @@ class HomeScreen extends StatelessWidget {
     super.key,
     required this.appState,
     required this.onNavigateTab,
+    required this.onOpenCategory,
     required this.onOpenQuiz,
     required this.onOpenFlashcards,
     required this.onOpenSentenceBuilder,
@@ -20,6 +24,7 @@ class HomeScreen extends StatelessWidget {
 
   final AppState appState;
   final ValueChanged<int> onNavigateTab;
+  final ValueChanged<String> onOpenCategory;
   final VoidCallback onOpenQuiz;
   final VoidCallback onOpenFlashcards;
   final VoidCallback onOpenSentenceBuilder;
@@ -31,165 +36,248 @@ class HomeScreen extends StatelessWidget {
     return 'Good evening';
   }
 
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    final chars = parts.take(2).map((p) => p[0].toUpperCase()).join();
+    return chars.isEmpty ? 'CL' : chars;
+  }
+
+  double _lessonCategoryProgress(String category) {
+    final total = LearningContent.lessons.where((l) => l.category == category);
+    if (total.isEmpty) return 0;
+    final done = total
+        .where((l) => appState.progress.completedLessonIds.contains(l.id))
+        .length;
+    return done / total.length;
+  }
+
+  String _lessonCategorySubtitle(String category) {
+    final total = LearningContent.lessons.where((l) => l.category == category);
+    final done = total
+        .where((l) => appState.progress.completedLessonIds.contains(l.id))
+        .length;
+    return '$done/${total.length} lessons';
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final progress = appState.progress;
     final nextLesson = appState.nextRecommendedLesson;
     final wordOfDay = LearningContent.wordOfTheDay();
     final isSaved = progress.savedWordIds.contains(wordOfDay.id);
     final goalPct = (appState.dailyGoalRatio * 100).round();
-    final firstName = progress.learnerName.split(' ').first;
+
+    final vocabTotal = LearningContent.vocabulary.length;
+    final masteredCount = progress.masteredWordIds.length;
+    final sentenceTotal = LearningContent.sentenceChallenges.length;
+    final sentenceDone = progress.completedSentenceIds.length;
+
+    final categories = <_CategoryItem>[
+      _CategoryItem(
+        icon: Icons.forum_rounded,
+        title: 'Speaking & Daily',
+        subtitle: _lessonCategorySubtitle('Daily'),
+        progress: _lessonCategoryProgress('Daily'),
+        color: scheme.primary,
+        onTap: () => onOpenCategory('Daily'),
+      ),
+      _CategoryItem(
+        icon: Icons.business_center_rounded,
+        title: 'Business English',
+        subtitle: _lessonCategorySubtitle('Business'),
+        progress: _lessonCategoryProgress('Business'),
+        color: const Color(0xFF0E7490),
+        onTap: () => onOpenCategory('Business'),
+      ),
+      _CategoryItem(
+        icon: Icons.extension_rounded,
+        title: 'Grammar & Syntax',
+        subtitle: '$sentenceDone/$sentenceTotal drills',
+        progress: sentenceTotal == 0 ? 0 : sentenceDone / sentenceTotal,
+        color: AppTheme.successGreen,
+        onTap: onOpenSentenceBuilder,
+      ),
+      _CategoryItem(
+        icon: Icons.menu_book_rounded,
+        title: 'Vocabulary',
+        subtitle: '$vocabTotal words & idioms',
+        progress: vocabTotal == 0 ? 0 : progress.savedWordIds.length / vocabTotal,
+        color: AppTheme.accentCoral,
+        onTap: () => onNavigateTab(3),
+      ),
+      _CategoryItem(
+        icon: Icons.style_rounded,
+        title: 'Smart Flashcards',
+        subtitle: '$masteredCount/$vocabTotal mastered',
+        progress: vocabTotal == 0 ? 0 : masteredCount / vocabTotal,
+        color: AppTheme.warmAmber,
+        onTap: onOpenFlashcards,
+      ),
+      _CategoryItem(
+        icon: Icons.quiz_rounded,
+        title: 'Skill Quizzes',
+        subtitle: 'Best ${progress.bestQuizScore}%',
+        progress: progress.bestQuizScore / 100.0,
+        color: const Color(0xFF7C3AED),
+        onTap: onOpenQuiz,
+      ),
+    ];
+
+    final dailyGoals = <_DailyGoalItem>[
+      _DailyGoalItem(
+        label: 'Complete at least 1 lesson',
+        done: progress.completedLessonIds.isNotEmpty,
+      ),
+      _DailyGoalItem(
+        label: 'Master 3 vocabulary cards',
+        done: masteredCount >= 3,
+      ),
+      _DailyGoalItem(
+        label: 'Reach ${progress.dailyXpGoal} XP today',
+        done: progress.todayXp >= progress.dailyXpGoal,
+      ),
+    ];
 
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         children: [
-          Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [scheme.primary, scheme.tertiary],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(Icons.auto_stories, color: Colors.white, size: 22),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'CalloraLang',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.3,
-                          ),
-                    ),
-                    Text(
-                      '${_greeting()}, $firstName',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: scheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  progress.targetLevel,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: scheme.onPrimaryContainer,
-                  ),
-                ),
-              ),
-            ],
+          _UserProfileHeader(
+            greeting: _greeting(),
+            name: progress.learnerName,
+            initials: _initials(progress.learnerName),
+            subtitle: appState.userEmail.isNotEmpty
+                ? appState.userEmail
+                : (appState.isGuest ? 'Guest learner' : 'CalloraLang Learner'),
+            levelCode: progress.targetLevel,
+            hasActiveStreak: progress.streakDays > 0,
+            isDark: isDark,
+            onOpenProfile: () => onNavigateTab(4),
+            onToggleTheme: () => appState.setThemeMode(
+              isDark ? ThemeMode.light : ThemeMode.dark,
+            ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           Container(
-            padding: const EdgeInsets.all(20),
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [scheme.primary, const Color(0xFF3E5CE0)],
+                colors: [
+                  scheme.primary,
+                  const Color(0xFF3E5CE0),
+                  AppTheme.successGreen.withValues(alpha: 0.88),
+                ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(26),
               boxShadow: [
                 BoxShadow(
                   color: scheme.primary.withValues(alpha: 0.24),
-                  blurRadius: 18,
+                  blurRadius: 20,
                   offset: const Offset(0, 8),
                 ),
               ],
             ),
-            child: Row(
+            child: Stack(
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                Positioned(
+                  right: -24,
+                  top: -28,
+                  child: Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.10),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Row(
                     children: [
-                      const Text(
-                        'CONTINUE LEARNING',
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.0,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        nextLesson.title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          height: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '${nextLesson.level} · ${nextLesson.durationMinutes} min · +${nextLesson.xpReward} XP',
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      FilledButton.icon(
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => LessonDetailScreen(
-                                lesson: nextLesson,
-                                appState: appState,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'CONTINUE LEARNING',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.0,
                               ),
                             ),
-                          );
-                        },
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: scheme.primary,
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                            const SizedBox(height: 6),
+                            Text(
+                              nextLesson.title,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                                height: 1.2,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              '${nextLesson.level} · ${nextLesson.durationMinutes} min · +${nextLesson.xpReward} XP',
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            FilledButton.icon(
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => LessonDetailScreen(
+                                      lesson: nextLesson,
+                                      appState: appState,
+                                    ),
+                                  ),
+                                );
+                              },
+                              style: FilledButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                foregroundColor: scheme.primary,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 10,
+                                ),
+                              ),
+                              icon: const Icon(Icons.play_arrow_rounded, size: 20),
+                              label: const Text(
+                                'Start lesson',
+                                style: TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ],
                         ),
-                        icon: const Icon(Icons.play_arrow_rounded, size: 20),
-                        label: const Text(
-                          'Start lesson',
-                          style: TextStyle(fontWeight: FontWeight.w700),
-                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      ProgressRing(
+                        progress: appState.dailyGoalRatio,
+                        size: 86,
+                        strokeWidth: 8,
+                        centerText: '$goalPct%',
+                        subText: 'Daily',
+                        color: Colors.white,
+                        trackColor: Colors.white24,
+                        textColor: Colors.white,
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
-                ProgressRing(
-                  progress: appState.dailyGoalRatio,
-                  size: 86,
-                  strokeWidth: 8,
-                  centerText: '$goalPct%',
-                  subText: 'Daily',
-                  color: Colors.white,
-                  trackColor: Colors.white24,
-                  textColor: Colors.white,
-                ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
@@ -213,7 +301,8 @@ class HomeScreen extends StatelessWidget {
               Expanded(
                 child: StatPill(
                   icon: Icons.check_circle_rounded,
-                  value: '${progress.completedLessonIds.length}/${LearningContent.lessons.length}',
+                  value:
+                      '${progress.completedLessonIds.length}/${LearningContent.lessons.length}',
                   label: 'Lessons',
                   color: scheme.tertiary,
                 ),
@@ -222,43 +311,96 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 22),
           SectionHeader(
-            title: 'Quick Practice',
-            actionLabel: 'See all',
-            onAction: () => onNavigateTab(2),
+            title: 'Learning Categories',
+            actionLabel: 'View path',
+            onAction: () => onOpenCategory('All'),
           ),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: _QuickActionCard(
-                  icon: Icons.quiz_rounded,
-                  title: 'Quick Quiz',
-                  subtitle: '15 questions',
-                  color: scheme.primary,
-                  onTap: onOpenQuiz,
-                ),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1.08,
+            ),
+            itemCount: categories.length,
+            itemBuilder: (context, index) {
+              final item = categories[index];
+              return CategoryCard(
+                icon: item.icon,
+                title: item.title,
+                subtitle: item.subtitle,
+                progress: item.progress,
+                accentColor: item.color,
+                onTap: item.onTap,
+              );
+            },
+          ),
+          const SizedBox(height: 22),
+          const SectionHeader(title: "Today's Goals"),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  ...dailyGoals.map((goal) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        children: [
+                          Icon(
+                            goal.done
+                                ? Icons.check_circle_rounded
+                                : Icons.radio_button_unchecked_rounded,
+                            color: goal.done
+                                ? AppTheme.successGreen
+                                : scheme.onSurfaceVariant,
+                            size: 22,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              goal.label,
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    decoration: goal.done
+                                        ? TextDecoration.lineThrough
+                                        : null,
+                                    color: goal.done
+                                        ? scheme.onSurfaceVariant
+                                        : null,
+                                  ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: appState.dailyGoalRatio,
+                      minHeight: 7,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      '${progress.todayXp} / ${progress.dailyXpGoal} XP today',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _QuickActionCard(
-                  icon: Icons.style_rounded,
-                  title: 'Flashcards',
-                  subtitle: '${LearningContent.vocabulary.length} words',
-                  color: scheme.secondary,
-                  onTap: onOpenFlashcards,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _QuickActionCard(
-                  icon: Icons.extension_rounded,
-                  title: 'Sentences',
-                  subtitle: 'Word order',
-                  color: scheme.tertiary,
-                  onTap: onOpenSentenceBuilder,
-                ),
-              ),
-            ],
+            ),
           ),
           const SizedBox(height: 22),
           SectionHeader(
@@ -334,51 +476,36 @@ class HomeScreen extends StatelessWidget {
                           ),
                     ),
                   ),
+                  if (wordOfDay.synonyms.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: wordOfDay.synonyms
+                          .map((syn) => Chip(
+                                label: Text(syn, style: const TextStyle(fontSize: 12)),
+                                visualDensity: VisualDensity.compact,
+                              ))
+                          .toList(),
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
           const SizedBox(height: 22),
+          SectionHeader(
+            title: 'Weekly Momentum',
+            actionLabel: 'Full stats',
+            onAction: () => onNavigateTab(4),
+          ),
+          const SizedBox(height: 8),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'CEFR Track · ${CefrLevel.label(progress.targetLevel)}',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                      ),
-                      Text(
-                        '${(appState.courseProgressRatio * 100).round()}%',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          color: scheme.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: appState.courseProgressRatio,
-                      minHeight: 8,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Today: ${progress.todayXp} / ${progress.dailyXpGoal} XP earned',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                  ),
-                ],
+              child: XpChart(
+                entries: appState.lastSevenDaysXp,
+                goal: progress.dailyXpGoal,
               ),
             ),
           ),
@@ -388,20 +515,28 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _QuickActionCard extends StatelessWidget {
-  const _QuickActionCard({
-    required this.icon,
-    required this.title,
+class _UserProfileHeader extends StatelessWidget {
+  const _UserProfileHeader({
+    required this.greeting,
+    required this.name,
+    required this.initials,
     required this.subtitle,
-    required this.color,
-    required this.onTap,
+    required this.levelCode,
+    required this.hasActiveStreak,
+    required this.isDark,
+    required this.onOpenProfile,
+    required this.onToggleTheme,
   });
 
-  final IconData icon;
-  final String title;
+  final String greeting;
+  final String name;
+  final String initials;
   final String subtitle;
-  final Color color;
-  final VoidCallback onTap;
+  final String levelCode;
+  final bool hasActiveStreak;
+  final bool isDark;
+  final VoidCallback onOpenProfile;
+  final VoidCallback onToggleTheme;
 
   @override
   Widget build(BuildContext context) {
@@ -409,37 +544,106 @@ class _QuickActionCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: onOpenProfile,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
-          child: Column(
+          padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+          child: Row(
             children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(14),
+              Stack(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(2.5),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        colors: [scheme.primary, AppTheme.accentCoral],
+                      ),
+                    ),
+                    child: CircleAvatar(
+                      radius: 23,
+                      backgroundColor: scheme.primaryContainer,
+                      child: Text(
+                        initials,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: scheme.onPrimaryContainer,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (hasActiveStreak)
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        width: 14,
+                        height: 14,
+                        decoration: BoxDecoration(
+                          color: AppTheme.successGreen,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Theme.of(context).cardTheme.color ?? Colors.white,
+                            width: 2,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      greeting,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                    ),
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: scheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ],
                 ),
-                child: Icon(icon, color: color, size: 22),
               ),
-              const SizedBox(height: 10),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(
+                  color: scheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  '$levelCode · ${CefrLevel.label(levelCode).split(' ').first}',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: scheme.onPrimaryContainer,
+                  ),
+                ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+              IconButton(
+                tooltip: isDark ? 'Switch to light theme' : 'Switch to dark theme',
+                onPressed: onToggleTheme,
+                icon: Icon(
+                  isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                  size: 20,
+                ),
               ),
             ],
           ),
@@ -447,4 +651,29 @@ class _QuickActionCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _CategoryItem {
+  const _CategoryItem({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.progress,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final double progress;
+  final Color color;
+  final VoidCallback onTap;
+}
+
+class _DailyGoalItem {
+  const _DailyGoalItem({required this.label, required this.done});
+
+  final String label;
+  final bool done;
 }

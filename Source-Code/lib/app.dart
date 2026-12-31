@@ -66,6 +66,10 @@ class _CalloraLangAppState extends State<CalloraLangApp> {
                             appState: _appState,
                             onNavigateTab: (index) =>
                                 setState(() => _selectedIndex = index),
+                            onOpenCategory: (category) {
+                              _appState.setLearnCategory(category);
+                              setState(() => _selectedIndex = 1);
+                            },
                             onOpenQuiz: () => Navigator.of(navContext).push(
                               MaterialPageRoute<void>(
                                 builder: (_) => QuizScreen(appState: _appState),

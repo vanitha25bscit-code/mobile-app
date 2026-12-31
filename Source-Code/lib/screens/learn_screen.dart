@@ -18,14 +18,25 @@ class _LearnScreenState extends State<LearnScreen> {
   String _selectedLevel = 'All';
 
   static const List<String> _filters = <String>['All', ...CefrLevel.all];
+  static const List<String> _categoryFilters = <String>[
+    'All',
+    'Daily',
+    'Business',
+    'Academic',
+    'Idioms',
+  ];
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final completed = widget.appState.progress.completedLessonIds;
-    final lessons = _selectedLevel == 'All'
-        ? LearningContent.lessons
-        : LearningContent.lessons.where((l) => l.level == _selectedLevel).toList();
+    final selectedCategory = widget.appState.selectedLearnCategory;
+    final lessons = LearningContent.lessons.where((l) {
+      final matchesLevel = _selectedLevel == 'All' || l.level == _selectedLevel;
+      final matchesCategory =
+          selectedCategory == 'All' || l.category == selectedCategory;
+      return matchesLevel && matchesCategory;
+    }).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -91,6 +102,24 @@ class _LearnScreenState extends State<LearnScreen> {
               },
             ),
           ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 38,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _categoryFilters.length,
+              separatorBuilder: (context, index) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final cat = _categoryFilters[index];
+                final selected = selectedCategory == cat;
+                return ChoiceChip(
+                  label: Text(cat == 'All' ? 'All Topics' : cat),
+                  selected: selected,
+                  onSelected: (_) => widget.appState.setLearnCategory(cat),
+                );
+              },
+            ),
+          ),
           const SizedBox(height: 16),
           ...lessons.map((lesson) {
             final isDone = completed.contains(lesson.id);
@@ -117,7 +146,7 @@ class _LearnScreenState extends State<LearnScreen> {
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: Center(
                 child: Text(
-                  'No lessons found for $_selectedLevel.',
+                  'No lessons match the selected filters.',
                   style: TextStyle(color: scheme.onSurfaceVariant),
                 ),
               ),
