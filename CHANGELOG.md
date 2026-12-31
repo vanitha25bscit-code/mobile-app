@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8f89bcc] - 2026-12-31 11:56:53 IST
+
+- **Progression**: `24450dc` --> `87089fe` --> `8f89bcc`
+- **Old Commit Hash**: `24450dc`
+- **New Commit Hash**: `8f89bcc`
+- **Timestamp (IST)**: `2026-12-31 11:56:53 IST`
+- **Commit Message**: `feat(practice): add daily English speaking practice across 3 difficulty levels`
+
+### Progression Summary
+Added `SpeakingPhrase` and `SpeakingTopic` models with 6 curated daily speaking sessions across **Beginner** (morning routine, shopping help), **Intermediate** (weekend plans, explaining work/study), and **Advanced** (storytelling with nuance, persuasive 60-second pitch).
+Built `SpeakingPracticeScreen` (with Beginner/Intermediate/Advanced filters) and `SpeakingSessionScreen` (warm-up question, tap-to-practice IPA key phrases, live speaking timer, scratchpad notes, sample response toggle, self-check list, and XP completion).
+Persisted `completedSpeakingIds` in `LearnerProgress` / `AppState`, unlocked a new `Daily Speaker` achievement badge, and integrated quick-launch pills on `HomeScreen` and a drill card in `PracticeScreen`.
+Updated `test/widget_test.dart` and `README.md`; all 31 Dart files and 69 content IDs passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Two untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log` and `2026-12-31__11-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [24450dc] - 2026-12-31 11:50:53 IST
 
 - **Progression**: `8afa403` --> `4bb1c08` --> `24450dc`
