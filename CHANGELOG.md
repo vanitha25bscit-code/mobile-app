@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7787f40] - 2026-12-31 12:30:33 IST
+
+- **Progression**: `4df5c15` --> `dbfe664` --> `7787f40`
+- **Old Commit Hash**: `4df5c15`
+- **New Commit Hash**: `7787f40`
+- **Timestamp (IST)**: `2026-12-31 12:30:33 IST`
+- **Commit Message**: `feat(practice): add pronunciation practice with instant feedback and corrections`
+
+### Progression Summary
+Added `PronunciationDrill` model and 6 targeted English pronunciation drills (`/θ/ & /ð/`, `/v/ vs /w/`, silent letters, `-ed` endings, executive word stress, connected speech) across Beginner, Intermediate, and Advanced levels.
+Extended `SpeechService` with `PronunciationCorrection`, `PronunciationAnalysis`, and `analyzePronunciation(...)` to detect mispronounced or missed words and generate instant phonetic/articulation fixes.
+Built `PronunciationScreen` (`lib/screens/pronunciation_screen.dart`) with difficulty filters, IPA & syllable breakdowns, `TtsControlBar` model audio, live AI STT checking, word-by-word color-coded chips, instant corrections, and mouth/tongue tips.
+Persisted `completedPronunciationIds` and `bestPronunciationScores` in `LearnerProgress`/`AppState`, unlocked `Clear Speaker` badge, and integrated into `HomeScreen` and `PracticeScreen`; all 37 Dart files passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Three untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log`, `2026-12-31__11-00-00.log`, and `2026-12-31__12-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [4df5c15] - 2026-12-31 12:28:30 IST
 
 - **Progression**: `c8bd6d3` --> `de16f42` --> `4df5c15`
