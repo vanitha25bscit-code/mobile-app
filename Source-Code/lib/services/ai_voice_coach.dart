@@ -346,3 +346,223 @@ class AiVoiceCoach {
     return null;
   }
 }
+
+class AiPhoneTurnReply {
+  const AiPhoneTurnReply({
+    required this.callerReply,
+    this.toneTip,
+    this.suggestedHint,
+    this.callResolved = false,
+  });
+
+  final String callerReply;
+  final String? toneTip;
+  final String? suggestedHint;
+  final bool callResolved;
+}
+
+/// Realistic telephone role-play engine that adapts to the caller's role,
+/// scenario category (Personal, Educational, Professional), and user speech.
+class AiPhoneResponder {
+  const AiPhoneResponder._();
+
+  static String openingLine({
+    required String scenarioId,
+    required String callerName,
+    required String callerRole,
+  }) {
+    switch (scenarioId) {
+      case 'call_beg_clinic':
+        return 'Good morning, City Health Clinic, $callerName speaking. How may I help you today?';
+      case 'call_beg_takeout':
+        return 'Thanks for calling Olive Bistro! $callerName speaking. Is this for pickup or delivery?';
+      case 'call_int_reschedule':
+        return 'Hi, $callerName speaking. Thanks for calling—are we still on for our meeting?';
+      case 'call_int_hotel':
+        return 'Grand Harbor Hotel front desk, $callerName speaking. How can I assist with your stay?';
+      case 'call_adv_escalation':
+        return 'This is $callerName. Our billing export just failed again and our finance close is in three hours. What is the status?';
+      case 'call_adv_interview':
+        return 'Hi, thanks for hopping on the call! This is $callerName, $callerRole. To start, tell me about a project you are proud of.';
+      case 'call_edu_library':
+        return 'Central Campus Library help desk, $callerName speaking. What can I help you find or book today?';
+      case 'call_edu_advisor':
+        return 'Academic Advising office, $callerName speaking. How can I help with your courses today?';
+      case 'call_edu_scholarship':
+        return 'Welcome to the fellowship phone interview. I am $callerName. In a nutshell, why does your proposed research matter?';
+      default:
+        return 'Hello, this is $callerName ($callerRole). How can I help you today?';
+    }
+  }
+
+  static AiPhoneTurnReply generateCallerReply({
+    required String scenarioId,
+    required String category,
+    required String callerName,
+    required String userText,
+    required int turnIndex,
+  }) {
+    final raw = userText.trim();
+    if (raw.isEmpty) {
+      return const AiPhoneTurnReply(
+        callerReply: "Sorry, the line broke up a little—could you repeat that?",
+        suggestedHint: 'Speak clearly and state your request in one sentence.',
+      );
+    }
+
+    final lower = raw.toLowerCase();
+    final toneTip = _phoneEtiquetteTip(lower, category);
+
+    if (RegExp(r'\b(bye|goodbye|thank you so much|thanks so much|have a great day|see you|that is all|thats all)\b')
+        .hasMatch(lower) &&
+        turnIndex >= 1) {
+      return AiPhoneTurnReply(
+        callerReply:
+            'You are very welcome! Everything is confirmed on my end. Have a wonderful rest of your day—goodbye!',
+        toneTip: toneTip ?? 'Great polite phone closing!',
+        callResolved: true,
+      );
+    }
+
+    if (RegExp(r'\b(repeat|pardon|slower|didn.?t catch|did not catch)\b')
+        .hasMatch(lower)) {
+      return const AiPhoneTurnReply(
+        callerReply:
+            'Of course, let me say that again clearly: what day or time works best for you?',
+        suggestedHint: 'Give a specific day and time, e.g. "Thursday at 10:30 AM works."',
+      );
+    }
+
+    if (turnIndex == 0) {
+      return _firstTurnReply(scenarioId, category, lower, toneTip);
+    }
+
+    if (turnIndex == 1) {
+      return _secondTurnReply(scenarioId, category, lower, toneTip);
+    }
+
+    if (turnIndex == 2) {
+      return AiPhoneTurnReply(
+        callerReply:
+            'Perfect, I have noted all of that down. Is there anything else I can assist you with before we wrap up?',
+        toneTip: toneTip,
+        suggestedHint: 'Close politely: "That is everything, thank you for your help!"',
+      );
+    }
+
+    return AiPhoneTurnReply(
+      callerReply:
+          'Wonderful—we are all set! Thanks for calling, and take care. Goodbye!',
+      toneTip: toneTip ?? 'Strong, natural multi-turn phone call!',
+      callResolved: true,
+    );
+  }
+
+  static AiPhoneTurnReply _firstTurnReply(
+    String scenarioId,
+    String category,
+    String lower,
+    String? toneTip,
+  ) {
+    if (scenarioId == 'call_beg_clinic') {
+      return AiPhoneTurnReply(
+        callerReply:
+            'Got it. We have an opening this Thursday at 10:30 AM or Friday at 2:00 PM. Which slot suits you better?',
+        toneTip: toneTip,
+        suggestedHint: 'Confirm a slot: "Thursday at 10:30 AM works great for me."',
+      );
+    }
+    if (scenarioId == 'call_beg_takeout') {
+      return AiPhoneTurnReply(
+        callerReply:
+            'Sounds good! What would you like to order today, and do you have any allergies or special requests?',
+        toneTip: toneTip,
+        suggestedHint: 'Order clearly: "Could I get a Margherita pizza with no onions, please?"',
+      );
+    }
+    if (scenarioId == 'call_adv_escalation') {
+      return AiPhoneTurnReply(
+        callerReply:
+            'I appreciate you taking ownership. Realistically, how soon can your team verify the export so we can close our books?',
+        toneTip: toneTip,
+        suggestedHint: 'Give a concrete owner & ETA: "I will verify it personally within 45 minutes."',
+      );
+    }
+    if (category == 'Educational') {
+      return AiPhoneTurnReply(
+        callerReply:
+            'Sure, I can help with that. Could you share your student ID or the exact course/date you need?',
+        toneTip: toneTip,
+        suggestedHint: 'Provide the detail: "It is for this afternoon from 2 to 4 PM."',
+      );
+    }
+    if (category == 'Professional') {
+      return AiPhoneTurnReply(
+        callerReply:
+            'Thanks for the clear update. What next step or timeline would you like us to lock in?',
+        toneTip: toneTip,
+        suggestedHint: 'Propose a specific time: "Would tomorrow at 11 AM work?"',
+      );
+    }
+    return AiPhoneTurnReply(
+      callerReply:
+          'Certainly! Could you confirm your preferred date or any extra details so I can set that up?',
+      toneTip: toneTip,
+      suggestedHint: 'Give a clear time and say "please".',
+    );
+  }
+
+  static AiPhoneTurnReply _secondTurnReply(
+    String scenarioId,
+    String category,
+    String lower,
+    String? toneTip,
+  ) {
+    if (scenarioId == 'call_beg_takeout') {
+      return AiPhoneTurnReply(
+        callerReply:
+            'All noted—your order will be ready in about 15 minutes. Can I put that under your first name?',
+        toneTip: toneTip,
+        suggestedHint: 'Confirm: "Yes, thank you! See you in 15 minutes."',
+      );
+    }
+    if (category == 'Professional') {
+      return AiPhoneTurnReply(
+        callerReply:
+            'That timeline works on my end. Will you send over a quick confirmation email or calendar invite after this call?',
+        toneTip: toneTip,
+        suggestedHint: 'Confirm follow-up: "Yes, I will send the invite right after we hang up."',
+      );
+    }
+    if (category == 'Educational') {
+      return AiPhoneTurnReply(
+        callerReply:
+            'Great, I have updated your request in the campus system. Do you have any other questions before we finish?',
+        toneTip: toneTip,
+        suggestedHint: 'Wrap up: "No other questions—thank you so much for your help!"',
+      );
+    }
+    return AiPhoneTurnReply(
+      callerReply:
+          'Perfect, I have locked that in for you. Anything else I can help you with today?',
+      toneTip: toneTip,
+      suggestedHint: 'Wrap up politely: "That is all, thank you!"',
+    );
+  }
+
+  static String? _phoneEtiquetteTip(String lower, String category) {
+    if (RegExp(r'\b(give me|want now|do it fast)\b').hasMatch(lower)) {
+      return 'Etiquette tip: Soften requests with "Could I..." or "I\'d like to...".';
+    }
+    if (lower.split(RegExp(r'\s+')).length <= 2 &&
+        !RegExp(r'\b(yes|no|thanks|bye|hello|hi)\b').hasMatch(lower)) {
+      return 'Tip: Full sentences sound clearer over the phone than 1–2 word fragments.';
+    }
+    if (category == 'Professional' &&
+        RegExp(r'\b(schedule|confirm|send|update|follow up|minutes)\b')
+            .hasMatch(lower)) {
+      return 'Great professional clarity — specific next steps build trust.';
+    }
+    return null;
+  }
+}

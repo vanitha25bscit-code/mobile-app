@@ -6,6 +6,7 @@ import 'package:calloralang/app.dart';
 import 'package:calloralang/data/learning_content.dart';
 import 'package:calloralang/models/learning_models.dart';
 import 'package:calloralang/providers/app_state.dart';
+import 'package:calloralang/screens/ai_phone_roleplay_screen.dart';
 import 'package:calloralang/screens/daily_vocab_screen.dart';
 import 'package:calloralang/screens/quiz_screen.dart';
 import 'package:calloralang/services/ai_voice_coach.dart';
@@ -462,5 +463,68 @@ void main() {
 
     expect(find.text('Correct!'), findsOneWidget);
     expect(find.text('Hear explanation'), findsOneWidget);
+  });
+
+  test('AiPhoneResponder adapts caller replies and detects natural call closing', () {
+    final opener = AiPhoneResponder.openingLine(
+      scenarioId: 'call_beg_clinic',
+      callerName: 'Claire',
+      callerRole: 'Clinic Receptionist',
+    );
+    expect(opener, contains('Claire'));
+
+    final turn1 = AiPhoneResponder.generateCallerReply(
+      scenarioId: 'call_beg_clinic',
+      category: 'Personal',
+      callerName: 'Claire',
+      userText: 'Hi Claire, I would like to book an appointment please.',
+      turnIndex: 0,
+    );
+    expect(turn1.callerReply, isNotEmpty);
+    expect(turn1.callResolved, isFalse);
+
+    final closing = AiPhoneResponder.generateCallerReply(
+      scenarioId: 'call_beg_clinic',
+      category: 'Personal',
+      callerName: 'Claire',
+      userText: 'Thank you so much, goodbye!',
+      turnIndex: 2,
+    );
+    expect(closing.callResolved, isTrue);
+  });
+
+  testWidgets('AiPhoneRoleplayScreen renders live call UI and processes spoken/typed replies', (tester) async {
+    final appState = AppState();
+    await appState.init();
+    final scenario = LearningContent.phoneScenarios.first;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AiPhoneRoleplayScreen(
+          scenario: scenario,
+          appState: appState,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('${scenario.category} AI Call'), findsOneWidget);
+    expect(find.text('Caller voice playback'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextField),
+      'Hi Claire, I would like to book an appointment.',
+    );
+    await tester.tap(find.byIcon(Icons.send_rounded));
+    await tester.pump();
+
+    expect(
+      find.text('Hi Claire, I would like to book an appointment.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('End'));
+    await tester.pump();
+    expect(find.text('Call Completed!'), findsOneWidget);
   });
 }

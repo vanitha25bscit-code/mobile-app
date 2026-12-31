@@ -6,6 +6,7 @@ import '../providers/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_card.dart';
 import '../widgets/icon_badge.dart';
+import 'ai_phone_roleplay_screen.dart';
 import 'phone_call_screen.dart';
 
 class PhonePracticeScreen extends StatefulWidget {
@@ -27,6 +28,7 @@ class PhonePracticeScreen extends StatefulWidget {
 class _PhonePracticeScreenState extends State<PhonePracticeScreen> {
   late String _selectedDifficulty;
   late String _selectedCategory;
+  bool _liveRoleplayMode = true;
 
   static const List<String> _filters = <String>[
     'All',
@@ -125,7 +127,28 @@ class _PhonePracticeScreenState extends State<PhonePracticeScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
+          SegmentedButton<bool>(
+            segments: const <ButtonSegment<bool>>[
+              ButtonSegment<bool>(
+                value: true,
+                icon: Icon(Icons.graphic_eq_rounded),
+                label: Text('Live AI Role-Play'),
+              ),
+              ButtonSegment<bool>(
+                value: false,
+                icon: Icon(Icons.checklist_rounded),
+                label: Text('Guided Call'),
+              ),
+            ],
+            selected: <bool>{_liveRoleplayMode},
+            onSelectionChanged: (sel) {
+              if (sel.isNotEmpty) {
+                setState(() => _liveRoleplayMode = sel.first);
+              }
+            },
+          ),
+          const SizedBox(height: 14),
           SizedBox(
             height: 40,
             child: ListView.separated(
@@ -182,10 +205,15 @@ class _PhonePracticeScreenState extends State<PhonePracticeScreen> {
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) => PhoneCallScreen(
-                          scenario: scenario,
-                          appState: widget.appState,
-                        ),
+                        builder: (_) => _liveRoleplayMode
+                            ? AiPhoneRoleplayScreen(
+                                scenario: scenario,
+                                appState: widget.appState,
+                              )
+                            : PhoneCallScreen(
+                                scenario: scenario,
+                                appState: widget.appState,
+                              ),
                       ),
                     );
                   },
