@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4506f2e] - 2026-12-31 11:13:04 IST
+
+- **Progression**: `7201e31` --> `aa970f5` --> `4506f2e`
+- **Old Commit Hash**: `7201e31`
+- **New Commit Hash**: `4506f2e`
+- **Timestamp (IST)**: `2026-12-31 11:13:04 IST`
+- **Commit Message**: `feat(app): create CalloraLang offline-first English learning app`
+
+### Progression Summary
+Replaced the RainWater template shell with **CalloraLang** (`com.example.calloralang`), a Material 3 offline-first English learning app with light and dark themes.
+Implemented 9 screens across 5 bottom-nav tabs: Home, Learn (CEFR A1-C1 path + Lesson Detail), Practice Lab (Quiz, Smart Flashcards, Sentence Builder), Dictionary, and Profile (weekly XP chart, theme/goal settings, achievements).
+Bundled 8 lessons, 24 vocabulary/idiom entries, 15 quiz questions, and 10 sentence-builder challenges with `shared_preferences` local persistence and unit/widget tests.
+Added `IMPLEMENTATION_PLAN.md` and updated `README.md`; all 22 Dart files and 57 content IDs passed Python static checks (note: `flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Two untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log` and `2026-12-31__11-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [7201e31] - 2026-12-31 11:02:45 IST
 
 - **Progression**: `a95a8d8` --> `7201e31`
