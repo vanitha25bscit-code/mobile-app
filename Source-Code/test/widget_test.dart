@@ -9,6 +9,7 @@ import 'package:calloralang/providers/app_state.dart';
 import 'package:calloralang/screens/ai_phone_roleplay_screen.dart';
 import 'package:calloralang/screens/bookmarks_screen.dart';
 import 'package:calloralang/screens/daily_vocab_screen.dart';
+import 'package:calloralang/screens/edit_profile_screen.dart';
 import 'package:calloralang/screens/progress_dashboard_screen.dart';
 import 'package:calloralang/screens/quiz_screen.dart';
 import 'package:calloralang/services/ai_voice_coach.dart';
@@ -650,5 +651,40 @@ void main() {
     await tester.pump();
 
     expect(find.text('Freeze'), findsOneWidget);
+  });
+
+  testWidgets('EditProfileScreen updates learner profile and account settings', (tester) async {
+    final appState = AppState();
+    await appState.init();
+
+    await appState.signUp(
+      name: 'Priya Sharma',
+      email: 'priya@example.com',
+      password: 'Password123',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EditProfileScreen(appState: appState),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit Profile & Settings'), findsOneWidget);
+    expect(find.text('Personal Details'), findsOneWidget);
+    expect(find.text('Learning Preferences'), findsOneWidget);
+    expect(find.text('Account Settings'), findsOneWidget);
+    expect(find.text('priya@example.com'), findsWidgets);
+
+    await appState.updateProfileDetails(
+      name: 'Priya S.',
+      bio: 'Preparing for global product interviews.',
+      nativeLanguage: 'Tamil',
+      learningGoal: 'Career & Interviews',
+    );
+    expect(appState.progress.learnerName, equals('Priya S.'));
+    expect(appState.progress.bio, contains('interviews'));
+    expect(appState.progress.nativeLanguage, equals('Tamil'));
+    expect(appState.progress.learningGoal, equals('Career & Interviews'));
   });
 }

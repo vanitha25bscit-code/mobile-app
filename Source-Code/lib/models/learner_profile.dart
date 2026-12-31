@@ -46,6 +46,9 @@ class LearningHistoryEntry {
 class LearnerProgress {
   const LearnerProgress({
     this.learnerName = 'Alex Rivera',
+    this.bio = '',
+    this.nativeLanguage = 'English',
+    this.learningGoal = 'Fluent Speaking',
     this.userEmail = '',
     this.isAuthenticated = false,
     this.isGuest = false,
@@ -81,6 +84,9 @@ class LearnerProgress {
   });
 
   final String learnerName;
+  final String bio;
+  final String nativeLanguage;
+  final String learningGoal;
   final String userEmail;
   final bool isAuthenticated;
   final bool isGuest;
@@ -116,6 +122,9 @@ class LearnerProgress {
 
   LearnerProgress copyWith({
     String? learnerName,
+    String? bio,
+    String? nativeLanguage,
+    String? learningGoal,
     String? userEmail,
     bool? isAuthenticated,
     bool? isGuest,
@@ -171,6 +180,9 @@ class LearnerProgress {
 
     return LearnerProgress(
       learnerName: learnerName ?? this.learnerName,
+      bio: bio ?? this.bio,
+      nativeLanguage: nativeLanguage ?? this.nativeLanguage,
+      learningGoal: learningGoal ?? this.learningGoal,
       userEmail: userEmail ?? this.userEmail,
       isAuthenticated: isAuthenticated ?? this.isAuthenticated,
       isGuest: isGuest ?? this.isGuest,
@@ -212,6 +224,9 @@ class LearnerProgress {
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         'learnerName': learnerName,
+        'bio': bio,
+        'nativeLanguage': nativeLanguage,
+        'learningGoal': learningGoal,
         'userEmail': userEmail,
         'isAuthenticated': isAuthenticated,
         'isGuest': isGuest,
@@ -295,6 +310,9 @@ class LearnerProgress {
       learnerName: (json['learnerName'] as String?)?.trim().isNotEmpty == true
           ? json['learnerName'] as String
           : 'Alex Rivera',
+      bio: json['bio'] as String? ?? '',
+      nativeLanguage: json['nativeLanguage'] as String? ?? 'English',
+      learningGoal: json['learningGoal'] as String? ?? 'Fluent Speaking',
       userEmail: json['userEmail'] as String? ?? '',
       isAuthenticated: json['isAuthenticated'] as bool? ?? false,
       isGuest: json['isGuest'] as bool? ?? false,

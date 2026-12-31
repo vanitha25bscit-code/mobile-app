@@ -201,6 +201,29 @@ class AuthService {
     return AuthResult.ok(updated);
   }
 
+  Future<void> updateAccountName({
+    required String email,
+    required String newName,
+  }) async {
+    final cleanEmail = _normalizeEmail(email);
+    final cleanName = newName.trim();
+    if (cleanEmail.isEmpty || cleanName.length < 2) return;
+
+    final accounts = await _loadAccounts();
+    final idx = accounts.indexWhere((a) => a.email == cleanEmail);
+    if (idx == -1) return;
+
+    final old = accounts[idx];
+    accounts[idx] = AuthAccount(
+      name: cleanName,
+      email: old.email,
+      salt: old.salt,
+      passwordHash: old.passwordHash,
+      createdAt: old.createdAt,
+    );
+    await _saveAccounts(accounts);
+  }
+
   static bool isValidEmail(String email) {
     final trimmed = email.trim();
     return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(trimmed);

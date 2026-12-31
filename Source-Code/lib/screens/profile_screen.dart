@@ -7,6 +7,7 @@ import '../widgets/gradient_card.dart';
 import '../widgets/section_header.dart';
 import '../widgets/xp_chart.dart';
 import 'bookmarks_screen.dart';
+import 'edit_profile_screen.dart';
 import 'progress_dashboard_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -53,6 +54,14 @@ class ProfileScreen extends StatelessWidget {
     if (updated != null && updated.trim().isNotEmpty) {
       await appState.updateLearnerName(updated);
     }
+  }
+
+  void _openEditProfile(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => EditProfileScreen(appState: appState),
+      ),
+    );
   }
 
   Future<void> _pickReminderTime(BuildContext context) async {
@@ -275,11 +284,11 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Edit name',
+                  tooltip: 'Edit profile & account settings',
                   style: IconButton.styleFrom(
                     backgroundColor: Colors.white.withValues(alpha: 0.18),
                   ),
-                  onPressed: () => _editName(context),
+                  onPressed: () => _openEditProfile(context),
                   icon: const Icon(Icons.edit_rounded, color: Colors.white, size: 19),
                 ),
               ],
@@ -517,6 +526,15 @@ class ProfileScreen extends StatelessWidget {
             },
           ),
           const SizedBox(height: 22),
+          FilledButton.icon(
+            onPressed: () => _openEditProfile(context),
+            icon: const Icon(Icons.manage_accounts_rounded),
+            label: const Text(
+              'Edit Profile & Account Settings',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+          const SizedBox(height: 10),
           OutlinedButton.icon(
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(

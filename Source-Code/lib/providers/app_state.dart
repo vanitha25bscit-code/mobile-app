@@ -146,7 +146,42 @@ class AppState extends ChangeNotifier {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return;
     _progress = _progress.copyWith(learnerName: trimmed);
+    if (_progress.userEmail.isNotEmpty) {
+      await _authService.updateAccountName(
+        email: _progress.userEmail,
+        newName: trimmed,
+      );
+    }
     await _persist();
+  }
+
+  Future<void> updateProfileDetails({
+    required String name,
+    String? bio,
+    String? nativeLanguage,
+    String? learningGoal,
+  }) async {
+    final trimmedName = name.trim();
+    _progress = _progress.copyWith(
+      learnerName: trimmedName.isNotEmpty ? trimmedName : _progress.learnerName,
+      bio: bio != null ? bio.trim() : _progress.bio,
+      nativeLanguage: nativeLanguage ?? _progress.nativeLanguage,
+      learningGoal: learningGoal ?? _progress.learningGoal,
+    );
+    if (trimmedName.isNotEmpty && _progress.userEmail.isNotEmpty) {
+      await _authService.updateAccountName(
+        email: _progress.userEmail,
+        newName: trimmedName,
+      );
+    }
+    await _persist();
+  }
+
+  Future<AuthResult> changePassword({required String newPassword}) {
+    return _authService.resetPassword(
+      email: _progress.userEmail,
+      newPassword: newPassword,
+    );
   }
 
   Future<void> setTargetLevel(String level) async {
