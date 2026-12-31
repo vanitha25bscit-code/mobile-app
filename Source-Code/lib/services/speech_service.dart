@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+
+enum SpeechListenState { idle, listening, paused }
 
 class WordMatchResult {
   const WordMatchResult({required this.word, required this.matched});
@@ -38,10 +41,9 @@ class OptionMatchResult {
 
 /// AI-assisted English Speech-to-Text service & pronunciation accuracy scorer.
 ///
-/// Uses `speech_to_text` (device/Google speech recognition on Android & Web
-/// Speech API on Chrome) with English locale selection, partial results,
-/// sound-level streaming, contraction-aware normalization, and word-level
-/// alignment scoring.
+/// Handles microphone permissions, English locale selection, partial/final
+/// dictation streaming, natural mid-sentence pauses, and complete-sentence
+/// detection with clean punctuation formatting.
 class SpeechService {
   SpeechService({SpeechToText? engine}) : _engine = engine ?? SpeechToText();
 
@@ -51,9 +53,17 @@ class SpeechService {
   String _activeLocaleId = 'en_US';
   String? _lastError;
 
+  SpeechListenState _listenState = SpeechListenState.idle;
+  Timer? _pauseTimer;
+  Timer? _sentenceTimer;
+  String _latestWords = '';
+  double _latestConfidence = 0;
+  bool _sessionFinished = false;
+
   bool get isInitialized => _initialized;
   bool get isAvailable => _available;
-  bool get isListening => _engine.isListening;
+  bool get isListening => _listenState != SpeechListenState.idle || _engine.isListening;
+  SpeechListenState get listenState => _listenState;
   String get activeLocaleId => _activeLocaleId;
   String? get lastError => _lastError;
 
@@ -66,15 +76,17 @@ class SpeechService {
       _available = await _engine.initialize(
         onStatus: (status) => onStatus?.call(status),
         onError: (err) {
-          _lastError = err.errorMsg;
-          onError?.call(err.errorMsg);
+          _lastError = _friendlyError(err.errorMsg);
+          onError?.call(_lastError!);
         },
       );
       _initialized = true;
       if (_available) {
         final locales = await _engine.locales();
         final enUs = locales.where(
-          (l) => l.localeId.toLowerCase() == 'en_us' || l.localeId.toLowerCase() == 'en-us',
+          (l) =>
+              l.localeId.toLowerCase() == 'en_us' ||
+              l.localeId.toLowerCase() == 'en-us',
         );
         if (enUs.isNotEmpty) {
           _activeLocaleId = enUs.first.localeId;
@@ -90,32 +102,156 @@ class SpeechService {
     } catch (e) {
       _initialized = true;
       _available = false;
-      _lastError = e.toString();
+      _lastError = _friendlyError(e.toString());
     }
     return _available;
   }
 
+  String _friendlyError(String raw) {
+    final lower = raw.toLowerCase();
+    if (lower.contains('permission') || lower.contains('not-allowed')) {
+      return 'Microphone permission is required. Please allow microphone access and try again.';
+    }
+    if (lower.contains('no_match') || lower.contains('no-speech')) {
+      return 'No speech detected. Speak a little closer to the microphone.';
+    }
+    if (lower.contains('network')) {
+      return 'Speech service network issue. Check your connection or offline speech pack.';
+    }
+    return raw;
+  }
+
+  void _clearTimers() {
+    _pauseTimer?.cancel();
+    _pauseTimer = null;
+    _sentenceTimer?.cancel();
+    _sentenceTimer = null;
+  }
+
+  /// Starts microphone listening with generous pause tolerance and automatic
+  /// complete-sentence detection.
+  ///
+  /// - [pauseTolerance] controls how long the user can pause mid-thought before
+  ///   the speech engine times out (default 5 seconds).
+  /// - [sentenceSilenceDelay] waits briefly after the user stops speaking
+  ///   before finalizing a complete sentence (default 1.8 seconds).
+  /// - [onStateChanged] reports `listening` vs `paused` vs `idle` so the UI
+  ///   can show clear feedback during natural breathing pauses.
   Future<bool> startListening({
     required void Function(String words, bool isFinal, double confidence) onResult,
     void Function(double level)? onSoundLevel,
+    void Function(SpeechListenState state)? onStateChanged,
     void Function(String status)? onStatus,
     void Function(String error)? onError,
+    Duration listenFor = const Duration(seconds: 60),
+    Duration pauseTolerance = const Duration(seconds: 5),
+    Duration sentenceSilenceDelay = const Duration(milliseconds: 1800),
+    bool autoFinalizeCompleteSentence = true,
   }) async {
-    final ready = await initialize(onStatus: onStatus, onError: onError);
-    if (!ready) return false;
+    await stopListening();
+
+    void setState(SpeechListenState next) {
+      if (_listenState == next) return;
+      _listenState = next;
+      onStateChanged?.call(next);
+    }
+
+    final ready = await initialize(
+      onStatus: (status) {
+        onStatus?.call(status);
+        if ((status == 'done' || status == 'notListening') && !_sessionFinished) {
+          _sessionFinished = true;
+          _clearTimers();
+          final buffered = _latestWords.trim();
+          setState(SpeechListenState.idle);
+          if (buffered.isNotEmpty) {
+            onResult(formatSentence(buffered), true, _latestConfidence);
+          }
+        }
+      },
+      onError: (err) {
+        _clearTimers();
+        _sessionFinished = true;
+        setState(SpeechListenState.idle);
+        onError?.call(err);
+      },
+    );
+
+    if (!ready) {
+      setState(SpeechListenState.idle);
+      return false;
+    }
+
+    final hasPerm = await _engine.hasPermission;
+    if (!hasPerm) {
+      _lastError =
+          'Microphone permission denied. Enable microphone access in settings.';
+      onError?.call(_lastError!);
+      setState(SpeechListenState.idle);
+      return false;
+    }
+
+    _latestWords = '';
+    _latestConfidence = 0;
+    _sessionFinished = false;
+    setState(SpeechListenState.listening);
 
     try {
       await _engine.listen(
         onResult: (SpeechRecognitionResult result) {
-          onResult(
-            result.recognizedWords,
-            result.finalResult,
-            result.confidence,
-          );
+          if (_sessionFinished) return;
+          final words = result.recognizedWords.trim();
+          if (words.isNotEmpty) {
+            _latestWords = words;
+          }
+          if (result.confidence > 0) {
+            _latestConfidence = result.confidence;
+          }
+
+          if (result.finalResult) {
+            _sessionFinished = true;
+            _clearTimers();
+            setState(SpeechListenState.idle);
+            final finalized = _latestWords.isNotEmpty
+                ? formatSentence(_latestWords)
+                : '';
+            onResult(finalized, true, _latestConfidence);
+            return;
+          }
+
+          // Active speech arrived: mark listening and reset pause/sentence timers.
+          setState(SpeechListenState.listening);
+          onResult(_latestWords, false, _latestConfidence);
+
+          _clearTimers();
+          if (_latestWords.isNotEmpty) {
+            _pauseTimer = Timer(const Duration(milliseconds: 900), () {
+              if (!_sessionFinished) {
+                setState(SpeechListenState.paused);
+              }
+            });
+
+            if (autoFinalizeCompleteSentence &&
+                isCompleteSentence(_latestWords)) {
+              _sentenceTimer = Timer(sentenceSilenceDelay, () async {
+                if (_sessionFinished) return;
+                _sessionFinished = true;
+                _clearTimers();
+                final finalized = formatSentence(_latestWords);
+                setState(SpeechListenState.idle);
+                try {
+                  if (_engine.isListening) {
+                    await _engine.stop();
+                  }
+                } catch (_) {}
+                onResult(finalized, true, _latestConfidence);
+              });
+            }
+          }
         },
         localeId: _activeLocaleId,
-        listenFor: const Duration(seconds: 45),
-        pauseFor: const Duration(seconds: 4),
+        listenFor: listenFor,
+        pauseFor: pauseTolerance,
         onSoundLevelChange: (level) => onSoundLevel?.call(level),
         listenOptions: SpeechListenOptions(
           listenMode: ListenMode.dictation,
@@ -125,13 +261,21 @@ class SpeechService {
       );
       return true;
     } catch (e) {
-      _lastError = e.toString();
+      _clearTimers();
+      _sessionFinished = true;
+      _lastError = _friendlyError(e.toString());
+      setState(SpeechListenState.idle);
       onError?.call(_lastError!);
       return false;
     }
   }
 
-  Future<void> stopListening() async {
+  /// Stops listening cleanly and returns any buffered formatted sentence.
+  Future<String> stopListening() async {
+    _clearTimers();
+    _sessionFinished = true;
+    _listenState = SpeechListenState.idle;
+    final buffered = _latestWords.trim();
     try {
       if (_engine.isListening) {
         await _engine.stop();
@@ -139,14 +283,92 @@ class SpeechService {
     } catch (_) {
       // Ignore stop failures on platforms without active mic session.
     }
+    return buffered.isEmpty ? '' : formatSentence(buffered);
   }
 
   Future<void> cancel() async {
+    _clearTimers();
+    _sessionFinished = true;
+    _listenState = SpeechListenState.idle;
+    _latestWords = '';
     try {
       await _engine.cancel();
     } catch (_) {
       // Ignore cancel failures safely.
     }
+  }
+
+  /// Detects whether a spoken transcript represents a complete English sentence
+  /// or natural standalone utterance (avoiding premature cutoffs on fragments).
+  static bool isCompleteSentence(String text) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return false;
+    if (RegExp(r'[.?!]$').hasMatch(trimmed)) return true;
+
+    final words = trimmed.split(RegExp(r'\s+'));
+    if (words.length < 3) return false;
+
+    final last = words.last.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
+    // Avoid finalizing while the speaker paused right after a dangling connector.
+    const danglingEndings = <String>{
+      'and',
+      'or',
+      'but',
+      'so',
+      'because',
+      'if',
+      'when',
+      'while',
+      'that',
+      'which',
+      'who',
+      'to',
+      'for',
+      'with',
+      'in',
+      'on',
+      'at',
+      'of',
+      'the',
+      'a',
+      'an',
+      'my',
+      'your',
+      'our',
+      'their',
+      'is',
+      'are',
+      'was',
+      'were',
+      'will',
+      'would',
+      'could',
+      'should',
+      'can',
+    };
+    if (danglingEndings.contains(last)) return false;
+
+    return true;
+  }
+
+  /// Formats a recognized spoken sentence with clean capitalization and
+  /// terminal punctuation (`.` or `?`).
+  static String formatSentence(String text) {
+    final collapsed = text.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (collapsed.isEmpty) return '';
+
+    final capitalized =
+        '${collapsed[0].toUpperCase()}${collapsed.substring(1)}';
+    if (RegExp(r'[.?!]$').hasMatch(capitalized)) {
+      return capitalized;
+    }
+
+    final lower = capitalized.toLowerCase();
+    final startsAsQuestion = RegExp(
+      r'^(what|why|how|when|where|who|whose|whom|which|can|could|would|will|should|do|does|did|is|are|am|was|were|have|has|had|may)\b',
+    ).hasMatch(lower);
+
+    return startsAsQuestion ? '$capitalized?' : '$capitalized.';
   }
 
   static const Map<String, String> _contractionMap = <String, String>{
@@ -180,9 +402,12 @@ class SpeechService {
   static List<String> tokenizeNormalized(String text) {
     var lower = text.toLowerCase().replaceAll('’', "'");
     _contractionMap.forEach((shortForm, expanded) {
-      lower = lower.replaceAll(RegExp('\\b${RegExp.escape(shortForm)}\\b'), expanded);
+      lower = lower.replaceAll(
+        RegExp('\\b${RegExp.escape(shortForm)}\\b'),
+        expanded,
+      );
     });
-    final cleaned = lower.replaceAll(RegExp(r"[^a-z0-9\s]"), ' ');
+    final cleaned = lower.replaceAll(RegExp(r'[^a-z0-9\s]'), ' ');
     return cleaned
         .split(RegExp(r'\s+'))
         .where((w) => w.isNotEmpty)
@@ -223,7 +448,6 @@ class SpeechService {
       );
     }
 
-    // Order-aware word matching (allows small skips or insertions).
     final matchedNormFlags = List<bool>.filled(expectedNorm.length, false);
     var searchStart = 0;
     for (var i = 0; i < expectedNorm.length; i++) {
@@ -235,7 +459,6 @@ class SpeechService {
           break;
         }
       }
-      // Also allow out-of-order fallback if not found ahead.
       if (!matchedNormFlags[i]) {
         for (var j = 0; j < spokenNorm.length; j++) {
           if (_wordsClose(target, spokenNorm[j])) {
@@ -255,7 +478,6 @@ class SpeechService {
     final combined = ((wordScore * 0.65) + (charScore * 0.35)) * 100;
     final accuracy = combined.round().clamp(0, 100);
 
-    // Map normalized matches back onto original display words.
     final displayMatches = <WordMatchResult>[];
     for (var i = 0; i < expectedRaw.length; i++) {
       final tokenNorm = tokenizeNormalized(expectedRaw[i]);
@@ -267,7 +489,9 @@ class SpeechService {
               }
               return false;
             });
-      displayMatches.add(WordMatchResult(word: expectedRaw[i], matched: isMatched));
+      displayMatches.add(
+        WordMatchResult(word: expectedRaw[i], matched: isMatched),
+      );
     }
 
     String feedback;

@@ -40,6 +40,7 @@ class _PhoneCallScreenState extends State<PhoneCallScreen> {
   late final bool _ownsSpeechService;
   late final bool _ownsTtsService;
   bool _isListening = false;
+  SpeechListenState _listenState = SpeechListenState.idle;
   String _spokenTranscript = '';
   int? _matchedSimilarity;
   String? _speechNotice;
@@ -97,21 +98,49 @@ class _PhoneCallScreenState extends State<PhoneCallScreen> {
 
   Future<void> _toggleSpeakReply() async {
     if (_answered) return;
+    final exchange = widget.scenario.exchanges[_turnIndex];
     if (_isListening) {
-      await _speechService.stopListening();
+      final finalized = await _speechService.stopListening();
       if (!mounted) return;
-      setState(() => _isListening = false);
+      final effective = finalized.isNotEmpty ? finalized : _spokenTranscript.trim();
+      setState(() {
+        _isListening = false;
+        _listenState = SpeechListenState.idle;
+      });
+      if (effective.isNotEmpty) {
+        final match = SpeechService.matchBestOption(
+          recognized: effective,
+          options: exchange.options,
+        );
+        setState(() {
+          _spokenTranscript = effective;
+          _matchedSimilarity = match.similarityPercent;
+        });
+        if (match.similarityPercent >= 45) {
+          _pickResponse(match.optionIndex);
+        }
+      }
       return;
     }
 
+    await _ttsService.stop();
     setState(() {
       _speechNotice = null;
       _spokenTranscript = '';
       _matchedSimilarity = null;
     });
 
-    final exchange = widget.scenario.exchanges[_turnIndex];
     final started = await _speechService.startListening(
+      autoFinalizeCompleteSentence: true,
+      pauseTolerance: const Duration(seconds: 5),
+      sentenceSilenceDelay: const Duration(milliseconds: 1800),
+      onStateChanged: (state) {
+        if (!mounted) return;
+        setState(() {
+          _listenState = state;
+          _isListening = state != SpeechListenState.idle;
+        });
+      },
       onResult: (words, isFinal, _) {
         if (!mounted || _answered) return;
         final match = SpeechService.matchBestOption(
@@ -123,22 +152,18 @@ class _PhoneCallScreenState extends State<PhoneCallScreen> {
           _matchedSimilarity = match.similarityPercent;
           if (isFinal) {
             _isListening = false;
+            _listenState = SpeechListenState.idle;
           }
         });
         if (isFinal && words.trim().isNotEmpty && match.similarityPercent >= 45) {
           _pickResponse(match.optionIndex);
         }
       },
-      onStatus: (status) {
-        if (!mounted) return;
-        if (status == 'done' || status == 'notListening') {
-          setState(() => _isListening = false);
-        }
-      },
       onError: (err) {
         if (!mounted) return;
         setState(() {
           _isListening = false;
+          _listenState = SpeechListenState.idle;
           _speechNotice = 'Speech recognition notice: $err';
         });
       },
@@ -146,10 +171,14 @@ class _PhoneCallScreenState extends State<PhoneCallScreen> {
 
     if (!mounted) return;
     if (started) {
-      setState(() => _isListening = true);
+      setState(() {
+        _isListening = true;
+        _listenState = SpeechListenState.listening;
+      });
     } else {
       setState(() {
         _isListening = false;
+        _listenState = SpeechListenState.idle;
         _speechNotice = _speechService.lastError ??
             'Microphone or speech recognition is unavailable on this device.';
       });
@@ -498,7 +527,11 @@ class _PhoneCallScreenState extends State<PhoneCallScreen> {
                     _isListening ? Icons.stop_rounded : Icons.mic_rounded,
                     size: 18,
                   ),
-                  label: Text(_isListening ? 'Stop' : 'Speak Reply'),
+                  label: Text(
+                    _listenState == SpeechListenState.paused
+                        ? 'Pause...'
+                        : (_isListening ? 'Stop' : 'Speak Reply'),
+                  ),
                 ),
             ],
           ),

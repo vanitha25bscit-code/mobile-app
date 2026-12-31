@@ -44,6 +44,7 @@ class _SpeakingSessionScreenState extends State<SpeakingSessionScreen> {
 
   int _selectedTargetIndex = 0; // 0..keyPhrases.length-1, or -1 for sampleResponse
   bool _isListening = false;
+  SpeechListenState _listenState = SpeechListenState.idle;
   double _soundLevel = 0;
   String _recognizedText = '';
   double _confidence = 0;
@@ -121,15 +122,29 @@ class _SpeakingSessionScreenState extends State<SpeakingSessionScreen> {
 
   Future<void> _toggleSpeechRecognition() async {
     if (_isListening) {
-      await _speechService.stopListening();
+      final finalized = await _speechService.stopListening();
       if (!mounted) return;
+      final effective = finalized.isNotEmpty ? finalized : _recognizedText;
       setState(() {
         _isListening = false;
+        _listenState = SpeechListenState.idle;
         _soundLevel = 0;
+        if (effective.isNotEmpty) {
+          _recognizedText = effective;
+          _evaluation = SpeechService.evaluateSpeech(
+            expected: _activeTargetText,
+            recognized: effective,
+          );
+          if (_selectedTargetIndex >= 0 &&
+              _evaluation!.accuracyPercent >= 75) {
+            _practicedPhraseIndices.add(_selectedTargetIndex);
+          }
+        }
       });
       return;
     }
 
+    await _ttsService.stop();
     setState(() {
       _speechNotice = null;
       _recognizedText = '';
@@ -138,6 +153,17 @@ class _SpeakingSessionScreenState extends State<SpeakingSessionScreen> {
     });
 
     final started = await _speechService.startListening(
+      autoFinalizeCompleteSentence: true,
+      pauseTolerance: const Duration(seconds: 5),
+      sentenceSilenceDelay: const Duration(milliseconds: 2000),
+      onStateChanged: (state) {
+        if (!mounted) return;
+        setState(() {
+          _listenState = state;
+          _isListening = state != SpeechListenState.idle;
+          if (state == SpeechListenState.idle) _soundLevel = 0;
+        });
+      },
       onResult: (words, isFinal, confidence) {
         if (!mounted) return;
         final eval = SpeechService.evaluateSpeech(
@@ -150,6 +176,7 @@ class _SpeakingSessionScreenState extends State<SpeakingSessionScreen> {
           _evaluation = eval;
           if (isFinal) {
             _isListening = false;
+            _listenState = SpeechListenState.idle;
             _soundLevel = 0;
           }
           if (_selectedTargetIndex >= 0 && eval.accuracyPercent >= 75) {
@@ -161,19 +188,11 @@ class _SpeakingSessionScreenState extends State<SpeakingSessionScreen> {
         if (!mounted) return;
         setState(() => _soundLevel = ((level + 2) / 12).clamp(0.0, 1.0));
       },
-      onStatus: (status) {
-        if (!mounted) return;
-        if (status == 'done' || status == 'notListening') {
-          setState(() {
-            _isListening = false;
-            _soundLevel = 0;
-          });
-        }
-      },
       onError: (err) {
         if (!mounted) return;
         setState(() {
           _isListening = false;
+          _listenState = SpeechListenState.idle;
           _soundLevel = 0;
           _speechNotice = 'Speech recognition notice: $err';
         });
@@ -182,10 +201,14 @@ class _SpeakingSessionScreenState extends State<SpeakingSessionScreen> {
 
     if (!mounted) return;
     if (started) {
-      setState(() => _isListening = true);
+      setState(() {
+        _isListening = true;
+        _listenState = SpeechListenState.listening;
+      });
     } else {
       setState(() {
         _isListening = false;
+        _listenState = SpeechListenState.idle;
         _speechNotice = _speechService.lastError ??
             'Microphone or speech recognition is unavailable on this device.';
       });
@@ -360,7 +383,11 @@ class _SpeakingSessionScreenState extends State<SpeakingSessionScreen> {
                         _isListening ? Icons.stop_rounded : Icons.mic_rounded,
                       ),
                       label: Text(
-                        _isListening ? 'Listening... Tap to Stop' : 'Speak Now (AI STT)',
+                        _listenState == SpeechListenState.paused
+                            ? 'Pause detected — keep speaking or Stop'
+                            : (_isListening
+                                ? 'Listening... Tap to Stop'
+                                : 'Speak Now (AI STT)'),
                       ),
                     ),
                   ),

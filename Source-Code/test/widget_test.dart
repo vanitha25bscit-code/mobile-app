@@ -358,4 +358,26 @@ void main() {
     await tester.pump();
     expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
   });
+
+  test('SpeechService detects complete sentences, avoids premature cutoffs, and formats punctuation', () {
+    expect(SpeechService.isCompleteSentence(''), isFalse);
+    expect(SpeechService.isCompleteSentence('hello there'), isFalse);
+    expect(SpeechService.isCompleteSentence('I went to the store and'), isFalse);
+    expect(SpeechService.isCompleteSentence('I went to the store because'), isFalse);
+    expect(SpeechService.isCompleteSentence('I went to the store yesterday'), isTrue);
+    expect(SpeechService.isCompleteSentence('Yes.'), isTrue);
+
+    expect(
+      SpeechService.formatSentence('  i   live in chennai  '),
+      equals('I live in chennai.'),
+    );
+    expect(
+      SpeechService.formatSentence('could you repeat that please'),
+      equals('Could you repeat that please?'),
+    );
+    expect(
+      SpeechService.formatSentence('Great job!'),
+      equals('Great job!'),
+    );
+  });
 }

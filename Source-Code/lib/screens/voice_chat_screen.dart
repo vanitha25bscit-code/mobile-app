@@ -38,6 +38,7 @@ class _VoiceChatScreenState extends State<VoiceChatScreen> {
 
   bool _autoSpeak = true;
   bool _isListening = false;
+  SpeechListenState _listenState = SpeechListenState.idle;
   bool _isAiSpeaking = false;
   double _speechRate = 0.5;
   double _soundLevel = 0;
@@ -121,11 +122,12 @@ class _VoiceChatScreenState extends State<VoiceChatScreen> {
 
   Future<void> _toggleMic() async {
     if (_isListening) {
-      await _speechService.stopListening();
+      final finalized = await _speechService.stopListening();
       if (!mounted) return;
-      final buffered = _liveTranscript.trim();
+      final buffered = finalized.isNotEmpty ? finalized : _liveTranscript.trim();
       setState(() {
         _isListening = false;
+        _listenState = SpeechListenState.idle;
         _soundLevel = 0;
         _liveTranscript = '';
       });
@@ -143,6 +145,17 @@ class _VoiceChatScreenState extends State<VoiceChatScreen> {
     });
 
     final started = await _speechService.startListening(
+      autoFinalizeCompleteSentence: true,
+      pauseTolerance: const Duration(seconds: 5),
+      sentenceSilenceDelay: const Duration(milliseconds: 1800),
+      onStateChanged: (state) {
+        if (!mounted) return;
+        setState(() {
+          _listenState = state;
+          _isListening = state != SpeechListenState.idle;
+          if (state == SpeechListenState.idle) _soundLevel = 0;
+        });
+      },
       onResult: (words, isFinal, _) {
         if (!mounted) return;
         setState(() => _liveTranscript = words);
@@ -150,6 +163,7 @@ class _VoiceChatScreenState extends State<VoiceChatScreen> {
           final spoken = words.trim();
           setState(() {
             _isListening = false;
+            _listenState = SpeechListenState.idle;
             _soundLevel = 0;
             _liveTranscript = '';
           });
@@ -162,19 +176,11 @@ class _VoiceChatScreenState extends State<VoiceChatScreen> {
         if (!mounted) return;
         setState(() => _soundLevel = ((level + 2) / 12).clamp(0.0, 1.0));
       },
-      onStatus: (status) {
-        if (!mounted) return;
-        if (status == 'done' || status == 'notListening') {
-          setState(() {
-            _isListening = false;
-            _soundLevel = 0;
-          });
-        }
-      },
       onError: (err) {
         if (!mounted) return;
         setState(() {
           _isListening = false;
+          _listenState = SpeechListenState.idle;
           _soundLevel = 0;
           _notice = 'Microphone notice: $err (you can also type below).';
         });
@@ -183,10 +189,14 @@ class _VoiceChatScreenState extends State<VoiceChatScreen> {
 
     if (!mounted) return;
     if (started) {
-      setState(() => _isListening = true);
+      setState(() {
+        _isListening = true;
+        _listenState = SpeechListenState.listening;
+      });
     } else {
       setState(() {
         _isListening = false;
+        _listenState = SpeechListenState.idle;
         _notice = _speechService.lastError ??
             'Microphone is unavailable here — type a message below to chat with voice.';
       });
@@ -318,11 +328,13 @@ class _VoiceChatScreenState extends State<VoiceChatScreen> {
                               ),
                             ),
                             Text(
-                              _isListening
-                                  ? 'Listening to your English...'
-                                  : (_isAiSpeaking
-                                      ? '${_persona.name} is speaking...'
-                                      : 'Tap the mic and speak naturally'),
+                              _listenState == SpeechListenState.paused
+                                  ? 'Pause detected — keep speaking or tap Stop...'
+                                  : (_isListening
+                                      ? 'Listening to your English...'
+                                      : (_isAiSpeaking
+                                          ? '${_persona.name} is speaking...'
+                                          : 'Tap the mic and speak naturally')),
                               style: const TextStyle(
                                 color: Colors.white70,
                                 fontSize: 12,
@@ -583,8 +595,10 @@ class _VoiceChatScreenState extends State<VoiceChatScreen> {
                     children: [
                       Text(
                         _liveTranscript.isEmpty
-                            ? 'Listening... speak in English'
-                            : _liveTranscript,
+                            ? 'Listening... speak a complete sentence in English'
+                            : (_listenState == SpeechListenState.paused
+                                ? '$_liveTranscript  (waiting for pause or completion...)'
+                                : _liveTranscript),
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 6),
