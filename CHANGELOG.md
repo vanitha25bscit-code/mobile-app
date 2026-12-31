@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [13510a5] - 2026-12-31 12:49:47 IST
+
+- **Progression**: `fafd9cc` --> `bb13022` --> `13510a5`
+- **Old Commit Hash**: `fafd9cc`
+- **New Commit Hash**: `13510a5`
+- **Timestamp (IST)**: `2026-12-31 12:49:47 IST`
+- **Commit Message**: `feat(progress): add progress dashboard with learning history and performance`
+
+### Progression Summary
+Added `LearningHistoryEntry` and `learningHistory` persistence to `LearnerProgress` (`lib/models/learner_profile.dart`) and logged timestamped entries across lessons, vocabulary, quizzes, sentence syntax, telephone calls, daily speaking, voice chat, and pronunciation drills in `AppState` (`averagePronunciationScore`, `overallMasteryRatio`).
+Built `ProgressDashboardScreen` (`lib/screens/progress_dashboard_screen.dart`) with an overall mastery ring, best quiz / average clarity / AI chat metrics, 6-skill progress breakdown, 7-day XP chart, and filterable learning history timeline.
+Linked `ProgressDashboardScreen` from `HomeScreen` (`Weekly Momentum -> Dashboard`) and `ProfileScreen` (`Weekly Activity -> Full dashboard`).
+Added widget & unit tests in `test/widget_test.dart` and updated `README.md`; all 45 Dart files passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Three untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log`, `2026-12-31__11-00-00.log`, and `2026-12-31__12-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [fafd9cc] - 2026-12-31 12:45:06 IST
 
 - **Progression**: `579da1e` --> `7753b34` --> `fafd9cc`
