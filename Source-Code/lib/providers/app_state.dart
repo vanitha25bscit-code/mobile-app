@@ -1,0 +1,284 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../data/learning_content.dart';
+import '../models/learner_profile.dart';
+import '../models/learning_models.dart';
+import '../services/progress_store.dart';
+
+/// Central reactive state controller for CalloraLang.
+class AppState extends ChangeNotifier {
+  AppState({ProgressStore? store}) : _store = store ?? ProgressStore();
+
+  final ProgressStore _store;
+  LearnerProgress _progress = const LearnerProgress();
+  bool _loaded = false;
+
+  LearnerProgress get progress => _progress;
+  bool get isLoaded => _loaded;
+  ThemeMode get themeMode => _progress.themeMode;
+
+  Future<void> init() async {
+    _progress = await _store.load();
+    _reconcileDate();
+    _loaded = true;
+    notifyListeners();
+  }
+
+  String _dateKey(DateTime dt) {
+    final m = dt.month.toString().padLeft(2, '0');
+    final d = dt.day.toString().padLeft(2, '0');
+    return '${dt.year}-$m-$d';
+  }
+
+  void _reconcileDate() {
+    final now = DateTime.now();
+    final today = _dateKey(now);
+    final yesterday = _dateKey(now.subtract(const Duration(days: 1)));
+
+    if (_progress.lastActiveDate.isEmpty) return;
+
+    var updatedTodayXp = _progress.todayXp;
+    var updatedStreak = _progress.streakDays;
+
+    if (_progress.lastActiveDate != today) {
+      updatedTodayXp = 0;
+      if (_progress.lastActiveDate != yesterday) {
+        updatedStreak = 0;
+      }
+      _progress = _progress.copyWith(
+        todayXp: updatedTodayXp,
+        streakDays: updatedStreak,
+      );
+    }
+  }
+
+  void _awardXp(int amount) {
+    if (amount <= 0) return;
+    final now = DateTime.now();
+    final today = _dateKey(now);
+    final yesterday = _dateKey(now.subtract(const Duration(days: 1)));
+
+    final isSameDay = _progress.lastActiveDate == today;
+    final isConsecutive = _progress.lastActiveDate == yesterday;
+
+    final nextStreak = isSameDay
+        ? (_progress.streakDays == 0 ? 1 : _progress.streakDays)
+        : (isConsecutive ? _progress.streakDays + 1 : 1);
+
+    final nextWeekly = Map<String, int>.from(_progress.weeklyXp);
+    nextWeekly[today] = (nextWeekly[today] ?? 0) + amount;
+
+    _progress = _progress.copyWith(
+      totalXp: _progress.totalXp + amount,
+      todayXp: (isSameDay ? _progress.todayXp : 0) + amount,
+      streakDays: nextStreak,
+      lastActiveDate: today,
+      weeklyXp: nextWeekly,
+    );
+  }
+
+  Future<void> _persist() async {
+    notifyListeners();
+    await _store.save(_progress);
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    _progress = _progress.copyWith(themeMode: mode);
+    await _persist();
+  }
+
+  Future<void> updateLearnerName(String name) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return;
+    _progress = _progress.copyWith(learnerName: trimmed);
+    await _persist();
+  }
+
+  Future<void> setTargetLevel(String level) async {
+    _progress = _progress.copyWith(targetLevel: level);
+    await _persist();
+  }
+
+  Future<void> setDailyXpGoal(int goal) async {
+    _progress = _progress.copyWith(dailyXpGoal: goal.clamp(20, 200));
+    await _persist();
+  }
+
+  Future<void> markLessonOpened(String lessonId) async {
+    if (_progress.lastLessonId == lessonId) return;
+    _progress = _progress.copyWith(lastLessonId: lessonId);
+    await _persist();
+  }
+
+  Future<bool> completeLesson(Lesson lesson) async {
+    final alreadyDone = _progress.completedLessonIds.contains(lesson.id);
+    final nextSet = Set<String>.from(_progress.completedLessonIds)..add(lesson.id);
+    _progress = _progress.copyWith(
+      completedLessonIds: nextSet,
+      lastLessonId: lesson.id,
+    );
+    if (!alreadyDone) {
+      _awardXp(lesson.xpReward);
+    }
+    await _persist();
+    return !alreadyDone;
+  }
+
+  Future<void> toggleSavedWord(String wordId) async {
+    final nextSet = Set<String>.from(_progress.savedWordIds);
+    if (nextSet.contains(wordId)) {
+      nextSet.remove(wordId);
+    } else {
+      nextSet.add(wordId);
+    }
+    _progress = _progress.copyWith(savedWordIds: nextSet);
+    await _persist();
+  }
+
+  Future<void> setWordMastered(String wordId, bool mastered) async {
+    final wasMastered = _progress.masteredWordIds.contains(wordId);
+    final nextSet = Set<String>.from(_progress.masteredWordIds);
+    if (mastered) {
+      nextSet.add(wordId);
+    } else {
+      nextSet.remove(wordId);
+    }
+    _progress = _progress.copyWith(masteredWordIds: nextSet);
+    if (mastered && !wasMastered) {
+      _awardXp(10);
+    }
+    await _persist();
+  }
+
+  Future<void> recordQuizResult({
+    required int score,
+    required int total,
+  }) async {
+    final percent = total == 0 ? 0 : ((score / total) * 100).round();
+    final xpEarned = (score * 8) + (percent >= 80 ? 15 : 0);
+    _progress = _progress.copyWith(
+      quizzesCompleted: _progress.quizzesCompleted + 1,
+      bestQuizScore: percent > _progress.bestQuizScore ? percent : _progress.bestQuizScore,
+    );
+    _awardXp(xpEarned);
+    await _persist();
+  }
+
+  Future<bool> completeSentence(String sentenceId) async {
+    final alreadyDone = _progress.completedSentenceIds.contains(sentenceId);
+    final nextSet = Set<String>.from(_progress.completedSentenceIds)..add(sentenceId);
+    _progress = _progress.copyWith(completedSentenceIds: nextSet);
+    if (!alreadyDone) {
+      _awardXp(15);
+    }
+    await _persist();
+    return !alreadyDone;
+  }
+
+  Future<void> resetProgress() async {
+    final keptName = _progress.learnerName;
+    final keptTheme = _progress.themeMode;
+    _progress = LearnerProgress(
+      learnerName: keptName,
+      themeMode: keptTheme,
+    );
+    await _store.clear();
+    await _persist();
+  }
+
+  Lesson get nextRecommendedLesson {
+    if (_progress.lastLessonId.isNotEmpty) {
+      final last = LearningContent.lessons.where((l) => l.id == _progress.lastLessonId);
+      if (last.isNotEmpty && !_progress.completedLessonIds.contains(last.first.id)) {
+        return last.first;
+      }
+    }
+    for (final lesson in LearningContent.lessons) {
+      if (!_progress.completedLessonIds.contains(lesson.id)) {
+        return lesson;
+      }
+    }
+    return LearningContent.lessons.first;
+  }
+
+  double get dailyGoalRatio {
+    if (_progress.dailyXpGoal <= 0) return 0;
+    return (_progress.todayXp / _progress.dailyXpGoal).clamp(0.0, 1.0);
+  }
+
+  double get courseProgressRatio {
+    final total = LearningContent.lessons.length;
+    if (total == 0) return 0;
+    return (_progress.completedLessonIds.length / total).clamp(0.0, 1.0);
+  }
+
+  List<MapEntry<String, int>> get lastSevenDaysXp {
+    const weekdays = <String>['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final now = DateTime.now();
+    return List<MapEntry<String, int>>.generate(7, (i) {
+      final dt = now.subtract(Duration(days: 6 - i));
+      final label = weekdays[dt.weekday - 1];
+      final key = _dateKey(dt);
+      return MapEntry<String, int>(label, _progress.weeklyXp[key] ?? 0);
+    });
+  }
+
+  List<Achievement> get achievements => <Achievement>[
+        Achievement(
+          id: 'first_lesson',
+          title: 'First Step',
+          description: 'Complete your first lesson.',
+          iconName: 'school',
+          unlocked: _progress.completedLessonIds.isNotEmpty,
+        ),
+        Achievement(
+          id: 'streak_3',
+          title: 'Streak Starter',
+          description: 'Study for 3 consecutive days.',
+          iconName: 'fire',
+          unlocked: _progress.streakDays >= 3,
+        ),
+        Achievement(
+          id: 'word_collector',
+          title: 'Word Collector',
+          description: 'Bookmark or master 5 words.',
+          iconName: 'bookmark',
+          unlocked: (_progress.savedWordIds.length + _progress.masteredWordIds.length) >= 5,
+        ),
+        Achievement(
+          id: 'quiz_ace',
+          title: 'Quiz Ace',
+          description: 'Score 80% or higher on a quiz.',
+          iconName: 'trophy',
+          unlocked: _progress.bestQuizScore >= 80,
+        ),
+        Achievement(
+          id: 'grammar_pro',
+          title: 'Syntax Builder',
+          description: 'Solve 3 sentence challenges.',
+          iconName: 'build',
+          unlocked: _progress.completedSentenceIds.length >= 3,
+        ),
+        Achievement(
+          id: 'xp_100',
+          title: 'Momentum',
+          description: 'Earn 100 total XP.',
+          iconName: 'bolt',
+          unlocked: _progress.totalXp >= 100,
+        ),
+        Achievement(
+          id: 'halfway',
+          title: 'Halfway Hero',
+          description: 'Complete 4 structured lessons.',
+          iconName: 'star',
+          unlocked: _progress.completedLessonIds.length >= 4,
+        ),
+        Achievement(
+          id: 'champion',
+          title: 'Callora Champion',
+          description: 'Complete all 8 lessons.',
+          iconName: 'medal',
+          unlocked: _progress.completedLessonIds.length >= LearningContent.lessons.length,
+        ),
+      ];
+}

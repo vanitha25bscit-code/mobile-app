@@ -1,0 +1,393 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/learning_models.dart';
+import '../providers/app_state.dart';
+import '../widgets/section_header.dart';
+import '../widgets/xp_chart.dart';
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key, required this.appState});
+
+  final AppState appState;
+
+  IconData _achievementIcon(String name) {
+    switch (name) {
+      case 'school':
+        return Icons.school_rounded;
+      case 'fire':
+        return Icons.local_fire_department_rounded;
+      case 'bookmark':
+        return Icons.bookmark_rounded;
+      case 'trophy':
+        return Icons.emoji_events_rounded;
+      case 'build':
+        return Icons.extension_rounded;
+      case 'bolt':
+        return Icons.bolt_rounded;
+      case 'star':
+        return Icons.star_rounded;
+      case 'medal':
+        return Icons.military_tech_rounded;
+      default:
+        return Icons.workspace_premium_rounded;
+    }
+  }
+
+  Future<void> _editName(BuildContext context) async {
+    final updated = await showDialog<String>(
+      context: context,
+      builder: (_) => _EditNameDialog(initialName: appState.progress.learnerName),
+    );
+    if (updated != null && updated.trim().isNotEmpty) {
+      await appState.updateLearnerName(updated);
+    }
+  }
+
+  Future<void> _confirmReset(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Reset learning progress?'),
+        content: const Text(
+          'This clears XP, streaks, completed lessons, saved words, and quiz records on this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await appState.resetProgress();
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Progress reset to a fresh start.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final progress = appState.progress;
+    final achievements = appState.achievements;
+    final initials = progress.learnerName
+        .split(' ')
+        .where((p) => p.isNotEmpty)
+        .take(2)
+        .map((p) => p[0].toUpperCase())
+        .join();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Profile',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+        children: [
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 28,
+                    backgroundColor: scheme.primary,
+                    child: Text(
+                      initials.isEmpty ? 'CL' : initials,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          progress.learnerName,
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${progress.totalXp} XP · ${progress.streakDays}-day streak · Target ${progress.targetLevel}',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Edit name',
+                    onPressed: () => _editName(context),
+                    icon: const Icon(Icons.edit_outlined),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          const SectionHeader(title: 'Weekly Activity'),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Daily Goal: ${progress.dailyXpGoal} XP',
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                  ),
+                  const SizedBox(height: 14),
+                  XpChart(
+                    entries: appState.lastSevenDaysXp,
+                    goal: progress.dailyXpGoal,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          const SectionHeader(title: 'Preferences'),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Appearance',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<ThemeMode>(
+                      segments: const <ButtonSegment<ThemeMode>>[
+                        ButtonSegment<ThemeMode>(
+                          value: ThemeMode.system,
+                          icon: Icon(Icons.brightness_auto_rounded),
+                          label: Text('Auto'),
+                        ),
+                        ButtonSegment<ThemeMode>(
+                          value: ThemeMode.light,
+                          icon: Icon(Icons.light_mode_rounded),
+                          label: Text('Light'),
+                        ),
+                        ButtonSegment<ThemeMode>(
+                          value: ThemeMode.dark,
+                          icon: Icon(Icons.dark_mode_rounded),
+                          label: Text('Dark'),
+                        ),
+                      ],
+                      selected: <ThemeMode>{progress.themeMode},
+                      onSelectionChanged: (selection) {
+                        if (selection.isNotEmpty) {
+                          appState.setThemeMode(selection.first);
+                        }
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    'Target CEFR Level',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: CefrLevel.all.map((lvl) {
+                      return ChoiceChip(
+                        label: Text(lvl),
+                        selected: progress.targetLevel == lvl,
+                        onSelected: (_) => appState.setTargetLevel(lvl),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 18),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Daily XP Goal',
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                      ),
+                      Text(
+                        '${progress.dailyXpGoal} XP',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: scheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Slider(
+                    value: progress.dailyXpGoal.toDouble().clamp(20, 200),
+                    min: 20,
+                    max: 200,
+                    divisions: 18,
+                    label: '${progress.dailyXpGoal} XP',
+                    onChanged: (value) => appState.setDailyXpGoal(value.round()),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          SectionHeader(
+            title:
+                'Achievements (${achievements.where((a) => a.unlocked).length}/${achievements.length})',
+          ),
+          const SizedBox(height: 8),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              childAspectRatio: 1.2,
+            ),
+            itemCount: achievements.length,
+            itemBuilder: (context, index) {
+              final item = achievements[index];
+              final color = item.unlocked ? scheme.tertiary : scheme.onSurfaceVariant;
+              return Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        _achievementIcon(item.iconName),
+                        color: item.unlocked
+                            ? color
+                            : color.withValues(alpha: 0.4),
+                        size: 24,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        item.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: item.unlocked
+                                  ? null
+                                  : scheme.onSurfaceVariant,
+                            ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        item.description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 22),
+          OutlinedButton.icon(
+            onPressed: () => _confirmReset(context),
+            icon: Icon(Icons.restart_alt_rounded, color: scheme.error),
+            label: Text(
+              'Reset Progress',
+              style: TextStyle(color: scheme.error, fontWeight: FontWeight.w700),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Center(
+            child: Text(
+              'CalloraLang v1.0.0 · 100% Offline-First',
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EditNameDialog extends StatefulWidget {
+  const _EditNameDialog({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_EditNameDialog> createState() => _EditNameDialogState();
+}
+
+class _EditNameDialogState extends State<_EditNameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Update learner name'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        decoration: const InputDecoration(hintText: 'Your name'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          child: const Text('Save'),
+        ),
+      ],
+    );
+  }
+}
+

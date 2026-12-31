@@ -1,0 +1,144 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Persisted learner profile and progress snapshot for CalloraLang.
+class LearnerProgress {
+  const LearnerProgress({
+    this.learnerName = 'Alex Rivera',
+    this.targetLevel = 'B1',
+    this.dailyXpGoal = 60,
+    this.themeMode = ThemeMode.system,
+    this.totalXp = 0,
+    this.todayXp = 0,
+    this.streakDays = 0,
+    this.lastActiveDate = '',
+    this.weeklyXp = const <String, int>{},
+    this.completedLessonIds = const <String>{},
+    this.savedWordIds = const <String>{},
+    this.masteredWordIds = const <String>{},
+    this.completedSentenceIds = const <String>{},
+    this.quizzesCompleted = 0,
+    this.bestQuizScore = 0,
+    this.lastLessonId = '',
+  });
+
+  final String learnerName;
+  final String targetLevel;
+  final int dailyXpGoal;
+  final ThemeMode themeMode;
+  final int totalXp;
+  final int todayXp;
+  final int streakDays;
+  final String lastActiveDate;
+  final Map<String, int> weeklyXp;
+  final Set<String> completedLessonIds;
+  final Set<String> savedWordIds;
+  final Set<String> masteredWordIds;
+  final Set<String> completedSentenceIds;
+  final int quizzesCompleted;
+  final int bestQuizScore;
+  final String lastLessonId;
+
+  LearnerProgress copyWith({
+    String? learnerName,
+    String? targetLevel,
+    int? dailyXpGoal,
+    ThemeMode? themeMode,
+    int? totalXp,
+    int? todayXp,
+    int? streakDays,
+    String? lastActiveDate,
+    Map<String, int>? weeklyXp,
+    Set<String>? completedLessonIds,
+    Set<String>? savedWordIds,
+    Set<String>? masteredWordIds,
+    Set<String>? completedSentenceIds,
+    int? quizzesCompleted,
+    int? bestQuizScore,
+    String? lastLessonId,
+  }) {
+    return LearnerProgress(
+      learnerName: learnerName ?? this.learnerName,
+      targetLevel: targetLevel ?? this.targetLevel,
+      dailyXpGoal: dailyXpGoal ?? this.dailyXpGoal,
+      themeMode: themeMode ?? this.themeMode,
+      totalXp: totalXp ?? this.totalXp,
+      todayXp: todayXp ?? this.todayXp,
+      streakDays: streakDays ?? this.streakDays,
+      lastActiveDate: lastActiveDate ?? this.lastActiveDate,
+      weeklyXp: weeklyXp ?? this.weeklyXp,
+      completedLessonIds: completedLessonIds ?? this.completedLessonIds,
+      savedWordIds: savedWordIds ?? this.savedWordIds,
+      masteredWordIds: masteredWordIds ?? this.masteredWordIds,
+      completedSentenceIds: completedSentenceIds ?? this.completedSentenceIds,
+      quizzesCompleted: quizzesCompleted ?? this.quizzesCompleted,
+      bestQuizScore: bestQuizScore ?? this.bestQuizScore,
+      lastLessonId: lastLessonId ?? this.lastLessonId,
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'learnerName': learnerName,
+        'targetLevel': targetLevel,
+        'dailyXpGoal': dailyXpGoal,
+        'themeMode': themeMode.name,
+        'totalXp': totalXp,
+        'todayXp': todayXp,
+        'streakDays': streakDays,
+        'lastActiveDate': lastActiveDate,
+        'weeklyXp': weeklyXp,
+        'completedLessonIds': completedLessonIds.toList(),
+        'savedWordIds': savedWordIds.toList(),
+        'masteredWordIds': masteredWordIds.toList(),
+        'completedSentenceIds': completedSentenceIds.toList(),
+        'quizzesCompleted': quizzesCompleted,
+        'bestQuizScore': bestQuizScore,
+        'lastLessonId': lastLessonId,
+      };
+
+  factory LearnerProgress.fromJson(Map<String, dynamic> json) {
+    final modeName = json['themeMode'] as String? ?? 'system';
+    final mode = ThemeMode.values.firstWhere(
+      (m) => m.name == modeName,
+      orElse: () => ThemeMode.system,
+    );
+
+    final rawWeekly = json['weeklyXp'];
+    final parsedWeekly = <String, int>{};
+    if (rawWeekly is Map) {
+      rawWeekly.forEach((key, value) {
+        if (key is String && value is num) {
+          parsedWeekly[key] = value.toInt();
+        }
+      });
+    }
+
+    Set<String> readSet(String key) {
+      final raw = json[key];
+      if (raw is List) {
+        return raw.whereType<String>().toSet();
+      }
+      return <String>{};
+    }
+
+    return LearnerProgress(
+      learnerName: (json['learnerName'] as String?)?.trim().isNotEmpty == true
+          ? json['learnerName'] as String
+          : 'Alex Rivera',
+      targetLevel: json['targetLevel'] as String? ?? 'B1',
+      dailyXpGoal: (json['dailyXpGoal'] as num?)?.toInt() ?? 60,
+      themeMode: mode,
+      totalXp: (json['totalXp'] as num?)?.toInt() ?? 0,
+      todayXp: (json['todayXp'] as num?)?.toInt() ?? 0,
+      streakDays: (json['streakDays'] as num?)?.toInt() ?? 0,
+      lastActiveDate: json['lastActiveDate'] as String? ?? '',
+      weeklyXp: parsedWeekly,
+      completedLessonIds: readSet('completedLessonIds'),
+      savedWordIds: readSet('savedWordIds'),
+      masteredWordIds: readSet('masteredWordIds'),
+      completedSentenceIds: readSet('completedSentenceIds'),
+      quizzesCompleted: (json['quizzesCompleted'] as num?)?.toInt() ?? 0,
+      bestQuizScore: (json['bestQuizScore'] as num?)?.toInt() ?? 0,
+      lastLessonId: json['lastLessonId'] as String? ?? '',
+    );
+  }
+}

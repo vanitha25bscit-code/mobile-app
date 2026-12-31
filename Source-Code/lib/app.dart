@@ -1,50 +1,126 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/calculator_screen.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
+import 'providers/app_state.dart';
+import 'screens/flashcards_screen.dart';
+import 'screens/home_screen.dart';
+import 'screens/learn_screen.dart';
+import 'screens/practice_screen.dart';
+import 'screens/profile_screen.dart';
+import 'screens/quiz_screen.dart';
+import 'screens/sentence_builder_screen.dart';
+import 'screens/vocabulary_screen.dart';
 import 'theme/app_theme.dart';
 
-class RainWaterApp extends StatefulWidget {
-  const RainWaterApp({super.key});
+class CalloraLangApp extends StatefulWidget {
+  const CalloraLangApp({super.key, this.appState});
+
+  final AppState? appState;
 
   @override
-  State<RainWaterApp> createState() => _RainWaterAppState();
+  State<CalloraLangApp> createState() => _CalloraLangAppState();
 }
 
-class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
+class _CalloraLangAppState extends State<CalloraLangApp> {
+  late final AppState _appState;
+  late final bool _ownsState;
   int _selectedIndex = 0;
 
   @override
-  Widget build(BuildContext context) {
-    final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
-      const GuideScreen(),
-    ];
+  void initState() {
+    super.initState();
+    _ownsState = widget.appState == null;
+    _appState = widget.appState ?? AppState();
+    if (!_appState.isLoaded) {
+      _appState.init();
+    }
+  }
 
-    return MaterialApp(
-      title: 'RainWater Calculator',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
-          ],
-        ),
-      ),
+  @override
+  void dispose() {
+    if (_ownsState) {
+      _appState.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _appState,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'CalloraLang',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: _appState.themeMode,
+          home: Builder(
+            builder: (navContext) {
+              final destinations = <Widget>[
+                HomeScreen(
+                  appState: _appState,
+                  onNavigateTab: (index) => setState(() => _selectedIndex = index),
+                  onOpenQuiz: () => Navigator.of(navContext).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => QuizScreen(appState: _appState),
+                    ),
+                  ),
+                  onOpenFlashcards: () => Navigator.of(navContext).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => FlashcardsScreen(appState: _appState),
+                    ),
+                  ),
+                  onOpenSentenceBuilder: () => Navigator.of(navContext).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => SentenceBuilderScreen(appState: _appState),
+                    ),
+                  ),
+                ),
+                LearnScreen(appState: _appState),
+                PracticeScreen(appState: _appState),
+                VocabularyScreen(appState: _appState),
+                ProfileScreen(appState: _appState),
+              ];
+
+              return Scaffold(
+                body: IndexedStack(index: _selectedIndex, children: destinations),
+                bottomNavigationBar: NavigationBar(
+                  selectedIndex: _selectedIndex,
+                  onDestinationSelected: (index) =>
+                      setState(() => _selectedIndex = index),
+                  destinations: const <NavigationDestination>[
+                    NavigationDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home_rounded),
+                      label: 'Home',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.school_outlined),
+                      selectedIcon: Icon(Icons.school_rounded),
+                      label: 'Learn',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.bolt_outlined),
+                      selectedIcon: Icon(Icons.bolt_rounded),
+                      label: 'Practice',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.menu_book_outlined),
+                      selectedIcon: Icon(Icons.menu_book_rounded),
+                      label: 'Dictionary',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.person_outline_rounded),
+                      selectedIcon: Icon(Icons.person_rounded),
+                      label: 'Profile',
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }
