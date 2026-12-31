@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [10c0e81] - 2026-12-31 12:12:09 IST
+
+- **Progression**: `05230fd` --> `95f282e` --> `10c0e81`
+- **Old Commit Hash**: `05230fd`
+- **New Commit Hash**: `10c0e81`
+- **Timestamp (IST)**: `2026-12-31 12:12:09 IST`
+- **Commit Message**: `feat(speech): implement AI speech-to-text recognition and accuracy scoring`
+
+### Progression Summary
+Added `speech_to_text: ^7.0.0` to `pubspec.yaml` and configured `RECORD_AUDIO`, `INTERNET`, and `android.speech.RecognitionService` query intent in `AndroidManifest.xml`.
+Implemented `SpeechService` (`lib/services/speech_service.dart`) with English locale auto-selection (`en_US`), partial/final dictation streaming, sound-level updates, contraction-aware normalization, word-by-word Levenshtein alignment, accuracy scoring (`0-100%`), and spoken reply matching.
+Integrated live **AI Speech-to-Text Coach** into `SpeakingSessionScreen` (target phrase selector, live transcript, sound meter, accuracy badge, and word-level match chips) and **Speak Reply** voice matching into `PhoneCallScreen`.
+Updated `test/widget_test.dart` and `README.md`; all 32 Dart files passed Python static checks (`flutter` and `adb` are not installed locally).
+
+### Keylogger Report
+Three untracked `.log` files exist in `setup/keylogger/Windows/logs/`: `2026-12-31__10-59-22.log`, `2026-12-31__11-00-00.log`, and `2026-12-31__12-00-00.log`.
+Per privacy and repository instructions, keylogger log contents were not read or accessed.
+Neither `.log` file was staged or committed to GitHub.
+No comparison between keylogger content and this commit was performed.
+
+---
+
 ## [05230fd] - 2026-12-31 12:05:47 IST
 
 - **Progression**: `8f89bcc` --> `b998ead` --> `05230fd`
